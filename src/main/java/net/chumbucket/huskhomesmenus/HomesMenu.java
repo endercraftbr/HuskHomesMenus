@@ -1723,9 +1723,23 @@ public final class HomesMenu implements Listener {
         }
     }
 
+    private boolean readStackPermissionLimitsFromConfig() {
+        try {
+            File file = new File(Bukkit.getPluginsFolder(), "HuskHomes/config.yml");
+            if (!file.exists()) return true;
+
+            YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+            return yml.getBoolean("general.stack_permission_limits", true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     private int readMaxHomesFromPermissions(Player p) {
         if (p == null) return 0;
 
+        boolean stack = readStackPermissionLimitsFromConfig();
+        int total = 0;
         int best = 0;
         for (var info : p.getEffectivePermissions()) {
             if (info == null || !info.getValue()) continue;
@@ -1740,9 +1754,13 @@ public final class HomesMenu implements Listener {
 
             try {
                 int n = Integer.parseInt(tail);
-                if (n > best) best = n;
+                if (stack) {
+                    total += n;
+                } else {
+                    if (n > best) best = n;
+                }
             } catch (NumberFormatException ignored) {}
         }
-        return Math.max(0, best);
+        return Math.max(0, stack ? total : best);
     }
 }
