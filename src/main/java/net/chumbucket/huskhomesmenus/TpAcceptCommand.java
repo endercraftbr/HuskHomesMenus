@@ -15,6 +15,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.ChatColor;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -65,7 +66,7 @@ public final class TpAcceptCommand implements CommandExecutor {
             }
 
             if (!handled) {
-                String msg = (config != null ? (config.prefix() + "&cFailed to run HuskHomes /tpaccept.") : "&cFailed to run HuskHomes /tpaccept.");
+                String msg = "&cOcorreu um erro inesperado, por favor tente novamente.";
                 p.sendMessage(AMP.deserialize(msg));
             }
             return;
@@ -82,6 +83,24 @@ public final class TpAcceptCommand implements CommandExecutor {
                 requester = byName.senderName(); // canonical capitalization
             }
 
+            // If this player is a Bedrock nick (starts with '.'), skip GUI and accept directly
+            if (isBedrockNick(p)) {
+                PendingRequests.bypassForMs(p.getUniqueId(), 1500L);
+                final String command = "huskhomes:tpaccept " + requester;
+                boolean handled;
+                try {
+                    handled = Bukkit.dispatchCommand(p, command);
+                } catch (Throwable t) {
+                    handled = false;
+                }
+
+                if (!handled) {
+                    String msg = "&cOcorreu um erro inesperado, por favor tente novamente.";
+                    p.sendMessage(AMP.deserialize(msg));
+                }
+                return;
+            }
+
             try {
                 menu.open(p, requester, type);
             } catch (Throwable ignored) { }
@@ -91,13 +110,45 @@ public final class TpAcceptCommand implements CommandExecutor {
         // Otherwise use last remembered request
         PendingRequests.Pending pending = PendingRequests.get(p.getUniqueId());
         if (pending == null) {
-            String msg = (config != null ? (config.prefix() + "&cYou have no pending teleport requests.") : "&cYou have no pending teleport requests.");
+            String msg = "&cVocê não tem nenhum pedido de teletransporte pendente.";
             p.sendMessage(AMP.deserialize(msg));
+            return;
+        }
+
+        // If this player is a Bedrock nick (starts with '.'), skip GUI and accept directly
+        if (isBedrockNick(p)) {
+            PendingRequests.bypassForMs(p.getUniqueId(), 1500L);
+            final String command = "huskhomes:tpaccept " + pending.senderName();
+            boolean handled;
+            try {
+                handled = Bukkit.dispatchCommand(p, command);
+            } catch (Throwable t) {
+                handled = false;
+            }
+
+            if (!handled) {
+                String msg = "&cOcorreu um erro inesperado, por favor tente novamente.";
+                p.sendMessage(AMP.deserialize(msg));
+            }
             return;
         }
 
         try {
             menu.open(p, pending.senderName(), pending.type());
         } catch (Throwable ignored) { }
+    }
+
+    private boolean isBedrockNick(Player p) {
+        try {
+            String name = p.getName();
+            if (name != null && name.startsWith(".")) return true;
+
+            String display = p.getDisplayName();
+            if (display != null) {
+                String stripped = ChatColor.stripColor(display);
+                if (stripped.startsWith(".")) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
     }
 }
