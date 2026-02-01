@@ -101,7 +101,7 @@ public final class TeleportCommandInterceptListener implements Listener {
                 // Folia-safe: run message on player's scheduler where possible
                 Sched.run(p, () -> p.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cYou have no pending teleport requests."))
+                                .append(AMP.deserialize("&cVocê não tem pedidos de teletransporte pendentes."))
                 ));
                 return;
             }

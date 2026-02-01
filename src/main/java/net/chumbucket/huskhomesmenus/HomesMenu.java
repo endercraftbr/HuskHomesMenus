@@ -250,6 +250,7 @@ public final class HomesMenu implements Listener {
 
     public static final class HomesHolder implements InventoryHolder {
         private final UUID owner;
+        private final String ownerUsername; // when non-null, teleport uses nick:home (admin visit)
         private final int page;       // 0-based
         private final int maxHomes;   // HuskHomes max
         private final int perPage;    // homes per page
@@ -260,11 +261,12 @@ public final class HomesMenu implements Listener {
         // slotNumber (1..maxHomes) -> actual HuskHomes home name (e.g., "Base")
         private final Map<Integer, String> slotToActualHomeName = new HashMap<>();
 
-        private HomesHolder(UUID owner, int page, int maxHomes, int perPage,
+        private HomesHolder(UUID owner, String ownerUsername, int page, int maxHomes, int perPage,
                             Layout layout,
                             boolean navEnabled,
                             int navPrevSlot, int navPageSlot, int navNextSlot, int navCloseSlot) {
             this.owner = owner;
+            this.ownerUsername = ownerUsername;
             this.page = page;
             this.maxHomes = maxHomes;
             this.perPage = perPage;
@@ -277,6 +279,8 @@ public final class HomesMenu implements Listener {
         }
 
         public UUID owner() { return owner; }
+        /** When non-null, teleport uses huskhomes:home ownerUsername:homeName (admin visit). */
+        public String ownerUsername() { return ownerUsername; }
         public int page() { return page; }
         public int maxHomes() { return maxHomes; }
         public int perPage() { return perPage; }
@@ -384,7 +388,7 @@ public final class HomesMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cHuskHomes API not available.")));
+            player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cAPI do HuskHomes não disponível.")));
             return;
         }
 
@@ -399,7 +403,7 @@ public final class HomesMenu implements Listener {
         }).exceptionally(ex -> {
             Sched.run(player, () -> {
                 if (player.isOnline()) {
-                    player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cFailed to load homes.")));
+                    player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cFalha ao carregar casas.")));
                 }
             });
             if (config.debug()) plugin.getLogger().warning("Failed to load homes: " + ex.getMessage());
@@ -455,6 +459,7 @@ public final class HomesMenu implements Listener {
 
         HomesHolder holder = new HomesHolder(
                 player.getUniqueId(),
+                null, // own homes; use ownerUsername when opening for another player (admin)
                 page,
                 maxHomes,
                 perPage,
@@ -483,7 +488,8 @@ public final class HomesMenu implements Listener {
         inv.clear();
 
         if (useFiller) {
-            ItemStack filler = buildNoItalics(config.homesFillerItem(), Map.of());
+            ItemStack filler = config.buildStaticItem(config.homesFillerItem());
+            if (filler == null) filler = new ItemStack(Material.AIR);
             for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, filler);
         }
 
@@ -680,7 +686,7 @@ public final class HomesMenu implements Listener {
             Location spot = findSignSpot(base);
 
             if (spot == null) {
-                p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't open name prompt here.")));
+                p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cNão foi possível abrir o prompt de nome aqui.")));
                 return;
             }
 
@@ -697,7 +703,7 @@ public final class HomesMenu implements Listener {
                     b.setType(signMat, false);
                 } catch (Throwable t) {
                     Sched.run(p, () ->
-                            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't place sign.")))
+                            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cNão foi possível colocar a placa.")))
                     );
                     return;
                 }
@@ -1329,7 +1335,10 @@ public final class HomesMenu implements Listener {
                     "menus.homes.home_items.teleport"
             );
 
-            try { Bukkit.dispatchCommand(p, "huskhomes:home " + actualName); } catch (Throwable ignored) {}
+            String homeArg = holder.ownerUsername() != null && !holder.ownerUsername().isBlank()
+                    ? holder.ownerUsername() + ":" + actualName
+                    : actualName;
+            try { Bukkit.dispatchCommand(p, "huskhomes:home " + homeArg); } catch (Throwable ignored) {}
 
             boolean close = plugin.getConfig().getBoolean("menus.homes.home_items.teleport.click.close_menu", true);
             if (close) p.closeInventory();

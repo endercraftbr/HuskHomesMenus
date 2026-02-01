@@ -111,7 +111,7 @@ public final class UpdateChecker {
         if (latest.isBlank() || current.isBlank()) return;
         if (compareVersions(current, latest) >= 0) return;
 
-        final String msg1 = config.prefix() + "&eUpdate available: &f" + current + " &e→ &a" + latest;
+        final String msg1 = config.prefix() + "&eAtualização disponível: &f" + current + " &e→ &a" + latest;
         final String msg2 = config.prefix() + "&7Spigot: &fhttps://www.spigotmc.org/resources/" + resourceId + "/";
 
         Sched.run(p, () -> {

@@ -33,7 +33,7 @@ public final class TpaHereCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(AMP.deserialize("&cPlayers only."));
+            sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
             return true;
         }
 
@@ -44,7 +44,7 @@ public final class TpaHereCommand implements CommandExecutor {
 
     private void handle(Player player, String[] args) {
         if (args == null || args.length != 1 || args[0] == null || args[0].isBlank()) {
-            player.sendMessage(AMP.deserialize("&eUsage: /tpahere <player>"));
+            player.sendMessage(AMP.deserialize("&eUso: /tpahere <jogador>"));
             return;
         }
 
@@ -95,7 +95,7 @@ public final class TpaHereCommand implements CommandExecutor {
         if (!handled) {
             player.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cFailed to run HuskHomes /tpahere."))
+                            .append(AMP.deserialize("&cFalha ao executar HuskHomes /tpahere."))
             );
         }
     }

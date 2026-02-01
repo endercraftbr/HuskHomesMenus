@@ -38,7 +38,7 @@ public final class TpDenyCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage(AMP.deserialize("&cPlayers only."));
+            sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
             return true;
         }
 
@@ -49,7 +49,7 @@ public final class TpDenyCommand implements CommandExecutor {
 
     private void handle(Player p, String[] args) {
         if (args != null && args.length > 1) {
-            p.sendMessage(AMP.deserialize("&eUsage: /tpdeny [player]"));
+            p.sendMessage(AMP.deserialize("&eUso: /tpdeny [jogador]"));
             return;
         }
 
@@ -76,7 +76,7 @@ public final class TpDenyCommand implements CommandExecutor {
                 }
 
                 if (!handled) {
-                    p.sendMessage(AMP.deserialize("&cFailed to run HuskHomes /tpdeny (huskhomes:tpdeny)."));
+                    p.sendMessage(AMP.deserialize("&cFalha ao executar HuskHomes /tpdeny (huskhomes:tpdeny)."));
                 }
                 return;
             }
@@ -102,7 +102,7 @@ public final class TpDenyCommand implements CommandExecutor {
         // Otherwise use last remembered request
         PendingRequests.Pending pending = PendingRequests.get(p.getUniqueId());
         if (pending == null) {
-            p.sendMessage(AMP.deserialize("&cYou have no pending teleport requests."));
+            p.sendMessage(AMP.deserialize("&cVocê não tem pedidos de teletransporte pendentes."));
             return;
         }
 

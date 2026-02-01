@@ -726,7 +726,7 @@ public final class ConfirmRequestMenu implements Listener {
         if (!ok) {
             p.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cCould not accept the request."))
+                            .append(AMP.deserialize("&cNão foi possível aceitar o pedido."))
             );
         }
     }
@@ -746,7 +746,7 @@ public final class ConfirmRequestMenu implements Listener {
         if (!ok) {
             p.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cCould not decline the request."))
+                            .append(AMP.deserialize("&cNão foi possível recusar o pedido."))
             );
         }
     }

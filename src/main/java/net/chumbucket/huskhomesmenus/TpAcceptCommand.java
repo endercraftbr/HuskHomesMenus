@@ -40,7 +40,7 @@ public final class TpAcceptCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage(AMP.deserialize("&cPlayers only."));
+            sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
             return true;
         }
 

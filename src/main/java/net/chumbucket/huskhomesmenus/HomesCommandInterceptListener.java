@@ -110,6 +110,9 @@ public final class HomesCommandInterceptListener implements Listener {
         final String homeName = parts[1];
         if (homeName == null || homeName.isBlank()) return;
 
+        // Do NOT intercept /home <nick>:<home> — let HuskHomes handle admin visit
+        if (homeName.contains(":")) return;
+
         e.setCancelled(true);
 
         final HuskHomesAPI api;
@@ -118,7 +121,7 @@ public final class HomesCommandInterceptListener implements Listener {
         } catch (Throwable t) {
             Sched.run(p, () -> {
                 if (p.isOnline()) {
-                    p.sendMessage(AMP.deserialize(config.prefix() + "&cHuskHomes API not available."));
+                    p.sendMessage(AMP.deserialize(config.prefix() + "&cAPI do HuskHomes não disponível."));
                 }
             });
             return;
@@ -130,7 +133,7 @@ public final class HomesCommandInterceptListener implements Listener {
         } catch (Throwable t) {
             Sched.run(p, () -> {
                 if (p.isOnline()) {
-                    p.sendMessage(AMP.deserialize(config.prefix() + "&cHuskHomes API not available."));
+                    p.sendMessage(AMP.deserialize(config.prefix() + "&cAPI do HuskHomes não disponível."));
                 }
             });
             return;
@@ -160,7 +163,7 @@ public final class HomesCommandInterceptListener implements Listener {
 
                 if (match == null) {
                     // Your message (so we don't spam HuskHomes messages)
-                    p.sendMessage(AMP.deserialize(config.prefix() + "&cThat home doesn’t exist."));
+                    p.sendMessage(AMP.deserialize(config.prefix() + "&cEssa home não existe."));
                     return;
                 }
 
@@ -172,14 +175,14 @@ public final class HomesCommandInterceptListener implements Listener {
                             .toTimedTeleport()
                             .execute();
                 } catch (Throwable t) {
-                    p.sendMessage(AMP.deserialize(config.prefix() + "&cTeleport failed."));
+                    p.sendMessage(AMP.deserialize(config.prefix() + "&cTeletransporte falhou."));
                     if (config.debug()) t.printStackTrace();
                 }
             });
         }).exceptionally(ex -> {
             Sched.run(p, () -> {
                 if (p.isOnline()) {
-                    p.sendMessage(AMP.deserialize(config.prefix() + "&cFailed to load that home."));
+                    p.sendMessage(AMP.deserialize(config.prefix() + "&cFalha ao carregar essa home."));
                 }
             });
             if (config.debug()) {

@@ -10,6 +10,7 @@
 
 package net.chumbucket.huskhomesmenus;
 
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -34,6 +35,9 @@ public final class HuskHomesMenus extends JavaPlugin {
     // ✅ Update checker
     private UpdateChecker updateChecker;
     private UpdateNotifyOnJoinListener updateNotifyOnJoinListener;
+
+    // ✅ bStats metrics
+    private Metrics metrics;
 
     // Keep references so we can unregister cleanly on reload
     private TeleportCommandInterceptListener interceptListener;
@@ -64,6 +68,7 @@ public final class HuskHomesMenus extends JavaPlugin {
         try {
             teardownRuntime();
             reloadConfig();
+            if (config != null) config.reloadCache();
 
             // keep shim bound (in case someone calls reload before enable completes)
             Sched.init(this);
@@ -146,6 +151,15 @@ public final class HuskHomesMenus extends JavaPlugin {
 
     private void initRuntime() {
         this.config = new HHMConfig(this);
+
+        // ✅ bStats metrics
+        try {
+            this.metrics = new Metrics(this, 21469); // Plugin ID from bStats
+            getLogger().info("bStats metrics enabled.");
+        } catch (Throwable t) {
+            getLogger().warning("Failed to initialize bStats metrics: " + t.getMessage());
+        }
+
         this.toggleManager = new ToggleManager(this);
 
         // Proxy messaging
@@ -305,6 +319,8 @@ public final class HuskHomesMenus extends JavaPlugin {
 
         this.updateChecker = null;
         this.updateNotifyOnJoinListener = null;
+
+        this.metrics = null;
     }
 
     private void safeSetExecutor(String cmd, org.bukkit.command.CommandExecutor exec) {

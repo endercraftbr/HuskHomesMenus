@@ -58,7 +58,7 @@ public final class WarpsMenu implements Listener {
         if (player == null) return;
 
         if (!config.warpsMenuEnabled()) {
-            player.sendMessage(config.msgWithPrefix("messages.warps.disabled", "&cWarps menu is disabled."));
+            player.sendMessage(config.msgWithPrefix("messages.warps.disabled", "&cMenu de warps está desativado."));
             return;
         }
 
@@ -70,7 +70,7 @@ public final class WarpsMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
+            player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
             return;
         }
 
@@ -122,9 +122,9 @@ public final class WarpsMenu implements Listener {
                         config.colorComponent(config.warpsTitle())
                 );
 
-                // filler
+                // filler (use cached static item)
                 if (config.warpsUseFiller()) {
-                    ItemStack filler = config.buildItem(config.warpsFillerItem(), Map.of());
+                    ItemStack filler = config.buildStaticItem(config.warpsFillerItem());
                     if (filler != null) {
                         for (int i = 0; i < size; i++) inv.setItem(i, filler);
                     }
@@ -148,9 +148,9 @@ public final class WarpsMenu implements Listener {
                     if (item != null) inv.setItem(slot, item);
                 }
 
-                // empty state
+                // empty state (cached static)
                 if (visible.isEmpty() && itemSlots != null && !itemSlots.isEmpty()) {
-                    ItemStack empty = config.buildItem(config.warpsEmptyItem(), Map.of());
+                    ItemStack empty = config.buildStaticItem(config.warpsEmptyItem());
                     if (empty != null) inv.setItem(itemSlots.get(0), empty);
                 }
 
@@ -166,7 +166,7 @@ public final class WarpsMenu implements Listener {
             // ✅ Folia-safe: message on player's thread
             Sched.run(player, () -> {
                 if (player != null && player.isOnline()) {
-                    player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
+                    player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
                 }
             });
             return null;
@@ -303,7 +303,7 @@ public final class WarpsMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
+            p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
             return;
         }
 
@@ -404,7 +404,7 @@ public final class WarpsMenu implements Listener {
                     if (close) p.closeInventory();
 
                 } catch (Throwable t) {
-                    p.sendMessage(config.msgWithPrefix("messages.warps.teleport_failed", "&cTeleport failed."));
+                    p.sendMessage(config.msgWithPrefix("messages.warps.teleport_failed", "&cTeletransporte falhou."));
                     if (config.debug()) t.printStackTrace();
                 }
             });
@@ -412,7 +412,7 @@ public final class WarpsMenu implements Listener {
             // ✅ Folia-safe: message on player's thread
             Sched.run(p, () -> {
                 if (p.isOnline()) {
-                    p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
+                    p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
                 }
             });
             return null;

@@ -43,7 +43,7 @@ public final class HomesCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage(AMP.deserialize("&cPlayers only."));
+            sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
             return true;
         }
 
@@ -73,7 +73,7 @@ public final class HomesCommand implements CommandExecutor {
 
                 if (!ok && p.isOnline()) {
                     p.sendMessage(AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cFailed to run HuskHomes /" + (isHomes ? "homes" : "home") + ".")));
+                            .append(AMP.deserialize("&cFalha ao executar HuskHomes /" + (isHomes ? "homes" : "home") + ".")));
                 }
             });
 
@@ -101,7 +101,7 @@ public final class HomesCommand implements CommandExecutor {
 
                 if (!ok && p.isOnline()) {
                     p.sendMessage(AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cFailed to run HuskHomes /" + (isHomes ? "homes" : "home") + ".")));
+                            .append(AMP.deserialize("&cFalha ao executar HuskHomes /" + (isHomes ? "homes" : "home") + ".")));
                 }
             });
             return true;
@@ -110,7 +110,7 @@ public final class HomesCommand implements CommandExecutor {
         // GUI path (permission-gated)
         if (!p.hasPermission("huskhomesmenus.home")) {
             p.sendMessage(AMP.deserialize(config.prefix())
-                    .append(AMP.deserialize("&cYou don’t have permission.")));
+                    .append(AMP.deserialize("&cVocê não tem permissão.")));
             return true;
         }
 

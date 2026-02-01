@@ -36,7 +36,7 @@ public final class HHMCommand implements CommandExecutor {
             if (!sender.hasPermission("huskhomesmenus.reload")) {
                 sender.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cYou do not have permission to do that."))
+                                .append(AMP.deserialize("&cVocê não tem permissão para fazer isso."))
                 );
                 return true;
             }
@@ -44,7 +44,7 @@ public final class HHMCommand implements CommandExecutor {
             boolean ok = plugin.fullReload();
             sender.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize(ok ? "&aHuskHomesMenus reloaded." : "&cReload failed. Check console."))
+                            .append(AMP.deserialize(ok ? "&aHuskHomesMenus recarregado." : "&cFalha no recarregamento. Verifique o console."))
             );
             return true;
         }
@@ -54,7 +54,7 @@ public final class HHMCommand implements CommandExecutor {
             if (!sender.hasPermission("huskhomesmenus.admin")) {
                 sender.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cYou do not have permission to do that."))
+                                .append(AMP.deserialize("&cVocê não tem permissão para fazer isso."))
                 );
                 return true;
             }
@@ -62,7 +62,7 @@ public final class HHMCommand implements CommandExecutor {
             if (!plugin.getConfig().getBoolean("update_checker.enabled", true)) {
                 sender.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cUpdate checker is disabled in config.yml."))
+                                .append(AMP.deserialize("&cVerificador de atualização está desativado no config.yml."))
                 );
                 return true;
             }
@@ -71,14 +71,14 @@ public final class HHMCommand implements CommandExecutor {
             if (checker == null) {
                 sender.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cUpdate checker not initialized."))
+                                .append(AMP.deserialize("&cVerificador de atualização não inicializado."))
                 );
                 return true;
             }
 
             sender.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&7Checking for updates..."))
+                            .append(AMP.deserialize("&7Verificando atualizações..."))
             );
 
             // ✅ Folia/Paper/Spigot safe: hop back via Sched (player scheduler if player, global otherwise)
@@ -86,7 +86,7 @@ public final class HHMCommand implements CommandExecutor {
                 if (result == null) {
                     sender.sendMessage(
                             AMP.deserialize(config.prefix())
-                                    .append(AMP.deserialize("&cCould not check for updates."))
+                                    .append(AMP.deserialize("&cNão foi possível verificar atualizações."))
                     );
                     return;
                 }
@@ -97,17 +97,17 @@ public final class HHMCommand implements CommandExecutor {
                 switch (result.status()) {
                     case UP_TO_DATE -> sender.sendMessage(
                             AMP.deserialize(config.prefix())
-                                    .append(AMP.deserialize("&aHuskHomesMenus is up to date. &7(Current: &f" + current + "&7)"))
+                                    .append(AMP.deserialize("&aHuskHomesMenus está atualizado. &7(Atual: &f" + current + "&7)"))
                     );
 
                     case OUTDATED -> {
                         sender.sendMessage(
                                 AMP.deserialize(config.prefix())
-                                        .append(AMP.deserialize("&eA new HuskHomesMenus update is available!"))
+                                        .append(AMP.deserialize("&eUma nova atualização do HuskHomesMenus está disponível!"))
                         );
                         sender.sendMessage(
                                 AMP.deserialize(config.prefix())
-                                        .append(AMP.deserialize("&7Current: &f" + current + " &7→ Latest: &a" + latest))
+                                        .append(AMP.deserialize("&7Atual: &f" + current + " &7→ Mais recente: &a" + latest))
                         );
                         sender.sendMessage(
                                 AMP.deserialize(config.prefix())
@@ -118,18 +118,18 @@ public final class HHMCommand implements CommandExecutor {
                     default -> {
                         sender.sendMessage(
                                 AMP.deserialize(config.prefix())
-                                        .append(AMP.deserialize("&cCould not determine latest version right now."))
+                                        .append(AMP.deserialize("&cNão foi possível determinar a versão mais recente no momento."))
                         );
                         sender.sendMessage(
                                 AMP.deserialize(config.prefix())
-                                        .append(AMP.deserialize("&7Current: &f" + current))
+                                        .append(AMP.deserialize("&7Atual: &f" + current))
                         );
                     }
                 }
             })).exceptionally(ex -> {
                 runToSender(sender, () -> sender.sendMessage(
                         AMP.deserialize(config.prefix())
-                                .append(AMP.deserialize("&cCould not check for updates."))
+                                .append(AMP.deserialize("&cNão foi possível verificar atualizações."))
                 ));
                 if (config.debug()) ex.printStackTrace();
                 return null;
@@ -140,7 +140,7 @@ public final class HHMCommand implements CommandExecutor {
 
         sender.sendMessage(
                 AMP.deserialize(config.prefix())
-                        .append(AMP.deserialize("&eUsage: /hhm reload &7| &e/hhm version"))
+                        .append(AMP.deserialize("&eUso: /hhm reload &7| &e/hhm version"))
         );
         return true;
     }

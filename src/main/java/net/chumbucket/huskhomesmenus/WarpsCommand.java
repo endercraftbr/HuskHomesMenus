@@ -36,7 +36,7 @@ public final class WarpsCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage(AMP.deserialize("&cPlayers only."));
+            sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
             return true;
         }
 
@@ -90,8 +90,8 @@ public final class WarpsCommand implements CommandExecutor {
 
     private void deny(Player p) {
         String msg = (config != null)
-                ? config.msgWithPrefix("messages.no_permission", "&cNo permission.")
-                : "&cNo permission.";
+                ? config.msgWithPrefix("messages.no_permission", "&cSem permissão.")
+                : "&cSem permissão.";
         p.sendMessage(AMP.deserialize(msg));
     }
 
@@ -139,8 +139,8 @@ public final class WarpsCommand implements CommandExecutor {
 
             if (!ok) {
                 String msg = (config != null)
-                        ? config.msgWithPrefix("messages.warps.error", "&cCould not forward to HuskHomes warp command.")
-                        : "&cCould not forward to HuskHomes warp command.";
+                        ? config.msgWithPrefix("messages.warps.error", "&cNão foi possível encaminhar ao comando warp do HuskHomes.")
+                        : "&cNão foi possível encaminhar ao comando warp do HuskHomes.";
                 p.sendMessage(AMP.deserialize(msg));
             }
         });

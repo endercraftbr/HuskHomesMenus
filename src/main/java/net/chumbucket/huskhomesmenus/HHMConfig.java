@@ -25,6 +25,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lightweight config wrapper for HuskHomesMenus.
@@ -37,28 +38,168 @@ public final class HHMConfig {
     // Supports legacy & color codes (e.g., "&cHello")
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
 
+    // Cached config values for performance
+    private volatile boolean cachedDebug;
+    private volatile boolean cachedProxyEnabled;
+    private volatile String cachedBackendName;
+    private volatile String cachedPrefix;
+    // -----------------------------------------------------------------
+    // Cached menu values (read once)
+    // -----------------------------------------------------------------
+    private volatile String cachedHomesTitle;
+    private volatile int cachedHomesRows;
+    private volatile boolean cachedHomesUseFiller;
+    private volatile int cachedHomesLayoutColumns;
+    private volatile int cachedHomesTeleportRowStartSlot;
+    private volatile int cachedHomesActionRowStartSlot;
+    private volatile int cachedHomesActionRowOffsetRows;
+    private volatile int cachedHomesLineStrideRows;
+    private volatile boolean cachedHomesNavEnabled;
+    private volatile int cachedHomesNavPrevSlot;
+    private volatile int cachedHomesNavPageSlot;
+    private volatile int cachedHomesNavNextSlot;
+    private volatile int cachedHomesNavCloseSlot;
+
+    private volatile MenuItemTemplate cachedHomesFillerItem;
+    private volatile MenuItemTemplate cachedHomesTeleportItem;
+    private volatile MenuItemTemplate cachedHomesEmptyBedItem;
+    private volatile MenuItemTemplate cachedHomesEmptyActionItem;
+    private volatile MenuItemTemplate cachedHomesDeleteActionItem;
+
+    private volatile String cachedWarpsTitle;
+    private volatile int cachedWarpsRows;
+    private volatile boolean cachedWarpsUseFiller;
+    private volatile boolean cachedWarpsNavEnabled;
+    private volatile int cachedWarpsNavPrevSlot;
+    private volatile int cachedWarpsNavPageSlot;
+    private volatile int cachedWarpsNavNextSlot;
+    private volatile int cachedWarpsNavCloseSlot;
+
+    private volatile MenuItemTemplate cachedWarpsFillerItem;
+    private volatile MenuItemTemplate cachedWarpsTeleportItem;
+    private volatile MenuItemTemplate cachedWarpsLockedItem;
+    private volatile MenuItemTemplate cachedWarpsEmptyItem;
+
+    private final Map<MenuItemTemplate, ItemStack> staticItemCache = new ConcurrentHashMap<>();
+
+    /**
+     * Build (and cache) an ItemStack for a template that does not need runtime placeholders.
+     * Returns a defensive clone so callers can mutate safely.
+     */
+    public ItemStack buildStaticItem(MenuItemTemplate t) {
+        if (t == null) return null;
+        ItemStack s = staticItemCache.computeIfAbsent(t, k -> {
+            try {
+                ItemStack it = buildItem(k, Map.of());
+                return it == null ? new ItemStack(org.bukkit.Material.AIR) : it;
+            } catch (Throwable ex) {
+                return new ItemStack(org.bukkit.Material.AIR);
+            }
+        });
+        return s == null ? null : s.clone();
+    }
+
     public HHMConfig(JavaPlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+        reloadCache();
+    }
+
+    public void reloadCache() {
+        this.cachedDebug = plugin.getConfig().getBoolean("debug", false);
+        this.cachedProxyEnabled = plugin.getConfig().getBoolean("proxy.enabled", false);
+        this.cachedBackendName = plugin.getConfig().getString("backend_name", "backend");
+        this.cachedPrefix = plugin.getConfig().getString("messages.prefix", "");
+
+        // Homes
+        this.cachedHomesTitle = plugin.getConfig().getString("menus.homes.title", "&7HOMES");
+        this.cachedHomesRows = Math.max(1, Math.min(6, plugin.getConfig().getInt("menus.homes.rows", 4)));
+        this.cachedHomesUseFiller = plugin.getConfig().getBoolean("menus.homes.use_filler", false);
+        this.cachedHomesLayoutColumns = Math.max(1, Math.min(9, plugin.getConfig().getInt("menus.homes.layout.columns", 5)));
+        this.cachedHomesTeleportRowStartSlot = clamp(0, plugin.getConfig().getInt("menus.homes.layout.teleport_row_start_slot", 12), this.cachedHomesRows * 9 - 1);
+        this.cachedHomesActionRowStartSlot = clamp(0, plugin.getConfig().getInt("menus.homes.layout.action_row_start_slot", 21), this.cachedHomesRows * 9 - 1);
+        this.cachedHomesActionRowOffsetRows = Math.max(1, plugin.getConfig().getInt("menus.homes.layout.action_row_offset_rows", 1));
+        this.cachedHomesLineStrideRows = Math.max(1, plugin.getConfig().getInt("menus.homes.layout.line_stride_rows", 2));
+
+        this.cachedHomesNavEnabled = plugin.getConfig().getBoolean("menus.homes.navigation.enabled", true);
+        this.cachedHomesNavPrevSlot = plugin.getConfig().getInt("menus.homes.navigation.prev_slot", 29);
+        this.cachedHomesNavPageSlot = plugin.getConfig().getInt("menus.homes.navigation.page_slot", 31);
+        this.cachedHomesNavNextSlot = plugin.getConfig().getInt("menus.homes.navigation.next_slot", 33);
+        this.cachedHomesNavCloseSlot = plugin.getConfig().getInt("menus.homes.navigation.close_slot", 35);
+
+        this.cachedHomesFillerItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.homes.filler"),
+            new MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", Collections.emptyList(), false, 0)
+        );
+
+        this.cachedHomesTeleportItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.homes.home_items.teleport"),
+            new MenuItemTemplate(Material.BLUE_BED, "&f%home_name%", List.of("&7Click to teleport"), false, 0)
+        );
+
+        this.cachedHomesEmptyBedItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.homes.home_items.empty_bed"),
+            new MenuItemTemplate(Material.WHITE_BED, " ", Collections.emptyList(), false, 0)
+        );
+
+        this.cachedHomesEmptyActionItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.homes.home_items.empty_action"),
+            new MenuItemTemplate(Material.GRAY_DYE, "&fNO HOME SET", List.of("&7- Click to save your location"), false, 0)
+        );
+
+        this.cachedHomesDeleteActionItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.homes.home_items.delete_action"),
+            new MenuItemTemplate(Material.LIGHT_BLUE_DYE, "&b%home_name%", List.of("&fClick to delete %home_name%"), false, 0)
+        );
+
+        // Warps
+        this.cachedWarpsTitle = plugin.getConfig().getString("menus.warps.title", "&8Warps");
+        this.cachedWarpsRows = Math.max(1, Math.min(6, plugin.getConfig().getInt("menus.warps.rows", 4)));
+        this.cachedWarpsUseFiller = plugin.getConfig().getBoolean("menus.warps.use_filler", false);
+
+        this.cachedWarpsNavEnabled = plugin.getConfig().getBoolean("menus.warps.navigation.enabled", true);
+        this.cachedWarpsNavPrevSlot = plugin.getConfig().getInt("menus.warps.navigation.prev_slot", 29);
+        this.cachedWarpsNavPageSlot = plugin.getConfig().getInt("menus.warps.navigation.page_slot", 31);
+        this.cachedWarpsNavNextSlot = plugin.getConfig().getInt("menus.warps.navigation.next_slot", 33);
+        this.cachedWarpsNavCloseSlot = plugin.getConfig().getInt("menus.warps.navigation.close_slot", 35);
+
+        this.cachedWarpsFillerItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.warps.filler"),
+            new MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", Collections.emptyList(), false, 0)
+        );
+
+        this.cachedWarpsTeleportItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.warps.warp_items.teleport"),
+            new MenuItemTemplate(Material.ENDER_PEARL, "&b%warp_name%", List.of("&7Click to warp"), false, 0)
+        );
+
+        this.cachedWarpsLockedItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.warps.warp_items.locked"),
+            new MenuItemTemplate(Material.BARRIER, "&c%warp_name%", List.of("&7You don't have permission."), false, 0)
+        );
+
+        this.cachedWarpsEmptyItem = MenuItemTemplate.fromSection(
+            plugin.getConfig().getConfigurationSection("menus.warps.warp_items.empty"),
+            new MenuItemTemplate(Material.GRAY_DYE, "&7No warps available", Collections.emptyList(), false, 0)
+        );
     }
 
     public boolean debug() {
-        return plugin.getConfig().getBoolean("debug", false);
+        return cachedDebug;
     }
 
     public boolean proxyEnabled() {
-        // default false to match your config.yml
-        return plugin.getConfig().getBoolean("proxy.enabled", false);
+        return cachedProxyEnabled;
     }
 
     public String backendName() {
-        return plugin.getConfig().getString("backend_name", "backend");
+        return cachedBackendName;
     }
 
     /**
      * Prefix as a legacy-colored String (kept for backwards compatibility).
      */
     public String prefix() {
-        return color(plugin.getConfig().getString("messages.prefix", ""));
+        return color(cachedPrefix);
     }
 
     /**
@@ -114,6 +255,12 @@ public final class HHMConfig {
         return plugin.getConfig().getConfigurationSection(path);
     }
 
+    private static int clamp(int min, int val, int max) {
+        if (val < min) return min;
+        if (val > max) return max;
+        return val;
+    }
+
     // ---------------------------------------------------------------------
     // Homes menu config helpers
     // ---------------------------------------------------------------------
@@ -123,92 +270,73 @@ public final class HHMConfig {
     }
 
     public String homesTitle() {
-        return plugin.getConfig().getString("menus.homes.title", "&7HOMES");
+        return cachedHomesTitle;
     }
 
     public int homesRows() {
-        int r = plugin.getConfig().getInt("menus.homes.rows", 4);
-        return Math.max(1, Math.min(6, r));
+        return cachedHomesRows;
     }
 
     public boolean homesUseFiller() {
-        return plugin.getConfig().getBoolean("menus.homes.use_filler", false);
+        return cachedHomesUseFiller;
     }
 
     public MenuItemTemplate homesFillerItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.homes.filler"),
-                new MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", Collections.emptyList(), false, 0)
-        );
+        return cachedHomesFillerItem;
     }
 
     // Layout
     public int homesLayoutColumns() {
-        int c = plugin.getConfig().getInt("menus.homes.layout.columns", 5);
-        return Math.max(1, Math.min(9, c));
+        return cachedHomesLayoutColumns;
     }
 
     public int homesTeleportRowStartSlot() {
-        return plugin.getConfig().getInt("menus.homes.layout.teleport_row_start_slot", 12);
+        return cachedHomesTeleportRowStartSlot;
     }
 
     public int homesActionRowStartSlot() {
-        return plugin.getConfig().getInt("menus.homes.layout.action_row_start_slot", 21);
+        return cachedHomesActionRowStartSlot;
     }
 
     public int homesActionRowOffsetRows() {
-        int off = plugin.getConfig().getInt("menus.homes.layout.action_row_offset_rows", 1);
-        return Math.max(1, off);
+        return cachedHomesActionRowOffsetRows;
     }
 
     public int homesLineStrideRows() {
-        int stride = plugin.getConfig().getInt("menus.homes.layout.line_stride_rows", 2);
-        return Math.max(1, stride);
+        return cachedHomesLineStrideRows;
     }
 
     // Home item templates
 
     /** Bed shown when a home EXISTS (click to teleport). */
     public MenuItemTemplate homesTeleportItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.homes.home_items.teleport"),
-                new MenuItemTemplate(Material.BLUE_BED, "&f%home_name%", List.of("&7Click to teleport"), false, 0)
-        );
+        return cachedHomesTeleportItem;
     }
 
     /** Bed shown when a home does NOT exist (above the empty_action item). */
     public MenuItemTemplate homesEmptyBedItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.homes.home_items.empty_bed"),
-                new MenuItemTemplate(Material.WHITE_BED, " ", Collections.emptyList(), false, 0)
-        );
+        return cachedHomesEmptyBedItem;
     }
 
     /** Action shown when NO home exists (save location). */
     public MenuItemTemplate homesEmptyActionItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.homes.home_items.empty_action"),
-                new MenuItemTemplate(Material.GRAY_DYE, "&fNO HOME SET", List.of("&7- Click to save your location"), false, 0)
-        );
+        return cachedHomesEmptyActionItem;
     }
 
     /** Action shown when home exists (delete). */
     public MenuItemTemplate homesDeleteActionItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.homes.home_items.delete_action"),
-                new MenuItemTemplate(Material.LIGHT_BLUE_DYE, "&b%home_name%", List.of("&fClick to delete %home_name%"), false, 0)
-        );
+        return cachedHomesDeleteActionItem;
     }
 
     // Navigation
     public boolean homesNavEnabled() {
-        return plugin.getConfig().getBoolean("menus.homes.navigation.enabled", true);
+        return cachedHomesNavEnabled;
     }
 
-    public int homesNavPrevSlot() { return plugin.getConfig().getInt("menus.homes.navigation.prev_slot", 29); }
-    public int homesNavPageSlot() { return plugin.getConfig().getInt("menus.homes.navigation.page_slot", 31); }
-    public int homesNavNextSlot() { return plugin.getConfig().getInt("menus.homes.navigation.next_slot", 33); }
-    public int homesNavCloseSlot() { return plugin.getConfig().getInt("menus.homes.navigation.close_slot", 35); }
+    public int homesNavPrevSlot() { return cachedHomesNavPrevSlot; }
+    public int homesNavPageSlot() { return cachedHomesNavPageSlot; }
+    public int homesNavNextSlot() { return cachedHomesNavNextSlot; }
+    public int homesNavCloseSlot() { return cachedHomesNavCloseSlot; }
 
     public MenuItemTemplate homesNavPrevItem() {
         return MenuItemTemplate.fromSection(
@@ -247,23 +375,19 @@ public final class HHMConfig {
     }
 
     public String warpsTitle() {
-        return plugin.getConfig().getString("menus.warps.title", "&8Warps");
+        return cachedWarpsTitle;
     }
 
     public int warpsRows() {
-        int r = plugin.getConfig().getInt("menus.warps.rows", 4);
-        return Math.max(1, Math.min(6, r));
+        return cachedWarpsRows;
     }
 
     public boolean warpsUseFiller() {
-        return plugin.getConfig().getBoolean("menus.warps.use_filler", false);
+        return cachedWarpsUseFiller;
     }
 
     public MenuItemTemplate warpsFillerItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.warps.filler"),
-                new MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", Collections.emptyList(), false, 0)
-        );
+        return cachedWarpsFillerItem;
     }
 
     public List<Integer> warpsItemSlots(int rows) {
@@ -284,17 +408,11 @@ public final class HHMConfig {
     }
 
     public MenuItemTemplate warpsTeleportItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.warps.warp_items.teleport"),
-                new MenuItemTemplate(Material.ENDER_PEARL, "&b%warp_name%", List.of("&7Click to warp"), false, 0)
-        );
+        return cachedWarpsTeleportItem;
     }
 
     public MenuItemTemplate warpsLockedItem() {
-        return MenuItemTemplate.fromSection(
-                plugin.getConfig().getConfigurationSection("menus.warps.warp_items.locked"),
-                new MenuItemTemplate(Material.BARRIER, "&c%warp_name%", List.of("&7You don't have permission."), false, 0)
-        );
+        return cachedWarpsLockedItem;
     }
 
     public MenuItemTemplate warpsEmptyItem() {
@@ -326,10 +444,10 @@ public final class HHMConfig {
         return plugin.getConfig().getBoolean("menus.warps.navigation.enabled", true);
     }
 
-    public int warpsNavPrevSlot() { return plugin.getConfig().getInt("menus.warps.navigation.prev_slot", 29); }
-    public int warpsNavPageSlot() { return plugin.getConfig().getInt("menus.warps.navigation.page_slot", 31); }
-    public int warpsNavNextSlot() { return plugin.getConfig().getInt("menus.warps.navigation.next_slot", 33); }
-    public int warpsNavCloseSlot() { return plugin.getConfig().getInt("menus.warps.navigation.close_slot", 35); }
+    public int warpsNavPrevSlot() { return cachedWarpsNavPrevSlot; }
+    public int warpsNavPageSlot() { return cachedWarpsNavPageSlot; }
+    public int warpsNavNextSlot() { return cachedWarpsNavNextSlot; }
+    public int warpsNavCloseSlot() { return cachedWarpsNavCloseSlot; }
 
     public String warpsNavClickSound() {
         return plugin.getConfig().getString("menus.warps.navigation.click_sound", "");

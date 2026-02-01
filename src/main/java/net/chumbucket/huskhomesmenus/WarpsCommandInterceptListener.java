@@ -75,7 +75,7 @@ public final class WarpsCommandInterceptListener implements Listener {
         e.setCancelled(true);
 
         if (warpsMenu == null) {
-            p.sendMessage(AMP.deserialize((config != null ? config.prefix() : "") + "&cWarp menu is not available."));
+            p.sendMessage(AMP.deserialize((config != null ? config.prefix() : "") + "&cMenu de warps não está disponível."));
             return;
         }
 
@@ -83,7 +83,7 @@ public final class WarpsCommandInterceptListener implements Listener {
             // ✅ Folia-safe: open inventory on the player's region thread
             Sched.run(p, () -> warpsMenu.open(p));
         } catch (Throwable t) {
-            p.sendMessage(AMP.deserialize((config != null ? config.prefix() : "") + "&cWarp menu failed to open."));
+            p.sendMessage(AMP.deserialize((config != null ? config.prefix() : "") + "&cFalha ao abrir o menu de warps."));
             if (config != null && config.debug()) t.printStackTrace();
         }
     }
