@@ -37,6 +37,8 @@ public final class WarpsCommandInterceptListener implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent e) {
         final Player p = e.getPlayer();
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) return;
+
         // If menu disabled in config, do nothing (let normal command flow happen)
         if (config != null && !config.isEnabled("menus.warps.enabled", true)) return;
 

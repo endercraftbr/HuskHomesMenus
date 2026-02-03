@@ -68,6 +68,10 @@ backend_name: hub
 # Whether to log extra debugging info (recommended OFF unless testing)
 debug: false
 
+# Worlds where HuskHomesMenus commands and menus are disabled (case-insensitive names).
+# Leave empty to allow in all worlds.
+disabled_worlds: []
+
 # ┌──────────────────────────────────────────────────────────────┐
 # │ Update Checker                                               │
 # └──────────────────────────────────────────────────────────────┘
@@ -83,6 +87,11 @@ messages:
   # Prefix added before most chat messages from this plugin.
   # Leave blank ("") if you don't want a prefix.
   prefix: "&8[&bHuskHomesMenus&8]&r "
+
+  # Shown when a player uses a HuskHomesMenus command in a disabled world
+  disabled_world:
+    enabled: true
+    text: "&cCommands are disabled in this world."
 
   # Messages sent to the sender of a teleport request (the person typing /tpa or /tpahere)
   sender:

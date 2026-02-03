@@ -39,6 +39,8 @@ public final class TeleportCommandInterceptListener implements Listener {
         final Player p = e.getPlayer();
         if (p == null) return;
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) return;
+
         // If we're bypassing, don't intercept
         if (PendingRequests.isBypassActive(p.getUniqueId())) return;
 

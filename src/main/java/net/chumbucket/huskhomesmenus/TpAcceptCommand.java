@@ -44,6 +44,11 @@ public final class TpAcceptCommand implements CommandExecutor {
             return true;
         }
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
+            return true;
+        }
+
         // Folia-safe: do all player work on the correct scheduler
         Sched.run(p, () -> handlePlayerCommand(p, args));
         return true;

@@ -20,15 +20,23 @@ public final class ProxyTabCompleter implements TabCompleter {
 
     private final ProxyPlayerCache cache;
     private final boolean oneArgRequired; // true for /tpa, /tpahere; false for /tpaccept, /tpdeny
+    private final HHMConfig config;
 
     public ProxyTabCompleter(ProxyPlayerCache cache, boolean oneArgRequired) {
+        this(cache, oneArgRequired, null);
+    }
+
+    public ProxyTabCompleter(ProxyPlayerCache cache, boolean oneArgRequired, HHMConfig config) {
         this.cache = cache;
         this.oneArgRequired = oneArgRequired;
+        this.config = config;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (!(sender instanceof Player p)) return List.of();
+
+        if (config != null && config.isWorldDisabled(p.getWorld())) return List.of();
 
         // /tpa <player> or /tpahere <player>
         if (oneArgRequired) {

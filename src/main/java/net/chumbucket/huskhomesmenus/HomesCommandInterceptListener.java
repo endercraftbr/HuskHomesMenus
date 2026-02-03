@@ -64,6 +64,8 @@ public final class HomesCommandInterceptListener implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent e) {
         final Player p = e.getPlayer();
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) return;
+
         // ✅ if player disabled home menu, do nothing (let HuskHomes handle /home normally)
         if (toggles != null) {
             try {

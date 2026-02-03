@@ -52,6 +52,8 @@ public final class TeleportRequestToggleListener implements Listener {
             return;
         }
 
+        if (config != null && config.isWorldDisabled(target.getWorld())) return;
+
         final ReqType type = resolveRequestType(event);
 
         final boolean tpaOn = safe(() -> toggles.isTpaOn(target), true);

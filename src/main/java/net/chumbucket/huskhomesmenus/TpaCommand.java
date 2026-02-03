@@ -37,6 +37,11 @@ public final class TpaCommand implements CommandExecutor {
             return true;
         }
 
+        if (config != null && config.isWorldDisabled(player.getWorld())) {
+            config.sendDisabledWorldMessage(player);
+            return true;
+        }
+
         // Folia-safe: run command logic on the correct scheduler for this player
         Sched.run(player, () -> handle(player, args));
         return true;

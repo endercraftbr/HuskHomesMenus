@@ -15,7 +15,9 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -43,6 +45,7 @@ public final class HHMConfig {
     private volatile boolean cachedProxyEnabled;
     private volatile String cachedBackendName;
     private volatile String cachedPrefix;
+    private volatile Set<String> cachedDisabledWorlds;
     // -----------------------------------------------------------------
     // Cached menu values (read once)
     // -----------------------------------------------------------------
@@ -109,6 +112,17 @@ public final class HHMConfig {
         this.cachedProxyEnabled = plugin.getConfig().getBoolean("proxy.enabled", false);
         this.cachedBackendName = plugin.getConfig().getString("backend_name", "backend");
         this.cachedPrefix = plugin.getConfig().getString("messages.prefix", "");
+
+        List<String> disabledList = plugin.getConfig().getStringList("disabled_worlds");
+        if (disabledList == null || disabledList.isEmpty()) {
+            this.cachedDisabledWorlds = Collections.emptySet();
+        } else {
+            Set<String> set = new HashSet<>();
+            for (String w : disabledList) {
+                if (w != null && !w.isBlank()) set.add(w.trim().toLowerCase(Locale.ROOT));
+            }
+            this.cachedDisabledWorlds = Collections.unmodifiableSet(set);
+        }
 
         // Homes
         this.cachedHomesTitle = plugin.getConfig().getString("menus.homes.title", "&7HOMES");
@@ -208,6 +222,34 @@ public final class HHMConfig {
      */
     public Component prefixComponent() {
         return legacyToComponentNoItalic(plugin.getConfig().getString("messages.prefix", ""));
+    }
+
+    /**
+     * Returns true if the given world is in the disabled_worlds list (case-insensitive).
+     */
+    public boolean isWorldDisabled(World world) {
+        if (world == null) return false;
+        return isWorldDisabled(world.getName());
+    }
+
+    /**
+     * Returns true if the given world name is in the disabled_worlds list (case-insensitive).
+     */
+    public boolean isWorldDisabled(String worldName) {
+        if (worldName == null || worldName.isBlank()) return false;
+        Set<String> set = cachedDisabledWorlds;
+        return set != null && !set.isEmpty() && set.contains(worldName.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Sends the disabled-world message to the player if messages.disabled_world.enabled is true.
+     */
+    public void sendDisabledWorldMessage(Player p) {
+        if (p == null) return;
+        if (!plugin.getConfig().getBoolean("messages.disabled_world.enabled", true)) return;
+        String text = plugin.getConfig().getString("messages.disabled_world.text", "&cVocê não pode usar este comando aqui.");
+        if (text == null || text.isBlank()) return;
+        p.sendMessage(prefixComponent().append(legacyToComponentNoItalic(text)));
     }
 
     public boolean isEnabled(String enabledPath, boolean def) {

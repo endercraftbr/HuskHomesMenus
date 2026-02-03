@@ -36,6 +36,11 @@ public final class ToggleCommands implements CommandExecutor {
             return true;
         }
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
+            return true;
+        }
+
         // Ultra-safe: avoid NPEs during weird reload timing
         if (command == null || toggles == null || config == null) {
             return true; // do nothing, but don't error

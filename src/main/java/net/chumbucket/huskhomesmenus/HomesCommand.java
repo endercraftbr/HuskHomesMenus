@@ -47,6 +47,11 @@ public final class HomesCommand implements CommandExecutor {
             return true;
         }
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
+            return true;
+        }
+
         // Use cmd.getName() (canonical), not label (can be alias)
         final boolean isHomes = cmd.getName().equalsIgnoreCase("homes");
         final String base = isHomes ? "huskhomes:homes" : "huskhomes:home";

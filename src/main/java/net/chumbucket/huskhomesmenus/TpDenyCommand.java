@@ -27,18 +27,29 @@ public final class TpDenyCommand implements CommandExecutor {
 
     private final ConfirmRequestMenu menu;
     private final ToggleManager toggles;
+    private final HHMConfig config;
 
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
 
     public TpDenyCommand(ConfirmRequestMenu menu, ToggleManager toggles) {
+        this(menu, toggles, null);
+    }
+
+    public TpDenyCommand(ConfirmRequestMenu menu, ToggleManager toggles, HHMConfig config) {
         this.menu = menu;
         this.toggles = toggles;
+        this.config = config;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage(AMP.deserialize("&cApenas jogadores."));
+            return true;
+        }
+
+        if (config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
             return true;
         }
 

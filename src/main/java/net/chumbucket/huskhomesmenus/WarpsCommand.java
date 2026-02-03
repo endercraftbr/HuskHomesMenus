@@ -40,6 +40,11 @@ public final class WarpsCommand implements CommandExecutor {
             return true;
         }
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
+            return true;
+        }
+
         final String cmdName = (command == null || command.getName() == null)
                 ? "warps"
                 : command.getName().toLowerCase(Locale.ROOT); // "warp" or "warps"

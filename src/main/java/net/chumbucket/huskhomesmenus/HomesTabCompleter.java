@@ -42,6 +42,8 @@ public final class HomesTabCompleter implements TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (!(sender instanceof Player p)) return List.of();
 
+        if (config != null && config.isWorldDisabled(p.getWorld())) return List.of();
+
         // Only complete the FIRST argument: /home <name>
         if (args.length != 1) return List.of();
 

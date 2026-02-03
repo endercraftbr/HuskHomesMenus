@@ -238,8 +238,8 @@ public final class HuskHomesMenus extends JavaPlugin {
         // Commands
         safeSetExecutor("tpa", new TpaCommand(toggleManager, config));
         safeSetExecutor("tpahere", new TpaHereCommand(toggleManager, config));
-        safeSetExecutor("tpaccept", new TpAcceptCommand(confirmMenu, toggleManager));
-        safeSetExecutor("tpdeny", new TpDenyCommand(confirmMenu, toggleManager));
+        safeSetExecutor("tpaccept", new TpAcceptCommand(confirmMenu, toggleManager, config));
+        safeSetExecutor("tpdeny", new TpDenyCommand(confirmMenu, toggleManager, config));
         safeSetExecutor("home", new HomesCommand(homesMenu, config, toggleManager));
         safeSetExecutor("homes", new HomesCommand(homesMenu, config, toggleManager));
 
@@ -260,10 +260,10 @@ public final class HuskHomesMenus extends JavaPlugin {
         safeSetExecutor("hhm", new HHMCommand(this, config));
 
         // Tab completion
-        safeSetTabCompleter("tpa", new ProxyTabCompleter(playerCache, true));
-        safeSetTabCompleter("tpahere", new ProxyTabCompleter(playerCache, true));
-        safeSetTabCompleter("tpaccept", new ProxyTabCompleter(playerCache, false));
-        safeSetTabCompleter("tpdeny", new ProxyTabCompleter(playerCache, false));
+        safeSetTabCompleter("tpa", new ProxyTabCompleter(playerCache, true, config));
+        safeSetTabCompleter("tpahere", new ProxyTabCompleter(playerCache, true, config));
+        safeSetTabCompleter("tpaccept", new ProxyTabCompleter(playerCache, false, config));
+        safeSetTabCompleter("tpdeny", new ProxyTabCompleter(playerCache, false, config));
 
         HomesTabCompleter homesTab = new HomesTabCompleter(this, config, toggleManager);
         safeSetTabCompleter("home", homesTab);

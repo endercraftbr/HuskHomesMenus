@@ -30,6 +30,10 @@ public final class HHMCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (sender instanceof Player p && config != null && config.isWorldDisabled(p.getWorld())) {
+            config.sendDisabledWorldMessage(p);
+            return true;
+        }
 
         // /hhm reload
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
