@@ -41,6 +41,16 @@ public final class TeleportCommandInterceptListener implements Listener {
 
         if (config != null && config.isWorldDisabled(p.getWorld())) return;
 
+        // PvPManager: block if in combat
+        if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            e.setCancelled(true);
+            Sched.run(p, () -> p.sendMessage(
+                    AMP.deserialize(config.prefix())
+                            .append(AMP.deserialize(config.getCombatMessage()))
+            ));
+            return;
+        }
+
         // If we're bypassing, don't intercept
         if (PendingRequests.isBypassActive(p.getUniqueId())) return;
 

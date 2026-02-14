@@ -39,6 +39,16 @@ public final class WarpsCommandInterceptListener implements Listener {
 
         if (config != null && config.isWorldDisabled(p.getWorld())) return;
 
+        // PvPManager: block if in combat
+        if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            e.setCancelled(true);
+            Sched.run(p, () -> p.sendMessage(
+                    AMP.deserialize(config.prefix())
+                            .append(AMP.deserialize(config.getCombatMessage()))
+            ));
+            return;
+        }
+
         // If menu disabled in config, do nothing (let normal command flow happen)
         if (config != null && !config.isEnabled("menus.warps.enabled", true)) return;
 

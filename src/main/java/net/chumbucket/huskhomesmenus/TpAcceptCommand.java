@@ -49,6 +49,12 @@ public final class TpAcceptCommand implements CommandExecutor {
             return true;
         }
 
+        // PvPManager: block if in combat
+        if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize(config.getCombatMessage())));
+            return true;
+        }
+
         // Folia-safe: do all player work on the correct scheduler
         Sched.run(p, () -> handlePlayerCommand(p, args));
         return true;

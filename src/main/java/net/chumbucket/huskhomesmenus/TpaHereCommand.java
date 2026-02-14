@@ -42,6 +42,12 @@ public final class TpaHereCommand implements CommandExecutor {
             return true;
         }
 
+        // PvPManager: block if in combat
+        if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(player)) {
+            player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize(config.getCombatMessage())));
+            return true;
+        }
+
         // Folia-safe: run command logic on the correct scheduler for this player
         Sched.run(player, () -> handle(player, args));
         return true;

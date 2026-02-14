@@ -7,7 +7,7 @@ api-version: 1.21
 folia-supported: true
 
 depend: [HuskHomes]
-softdepend: [PlaceholderAPI, ProtocolLib]
+softdepend: [PlaceholderAPI, ProtocolLib, PvPManager]
 
 commands:
   hhm:
@@ -92,6 +92,7 @@ permissions:
       huskhomesmenus.homemenu: true
       huskhomesmenus.warp: true
       huskhomesmenus.warpmenu: true
+      huskhomesmenus.pvpmanager.bypass: true
 
   huskhomesmenus.admin:
     description: Allows using /hhm version (and other admin info commands)
@@ -135,3 +136,7 @@ permissions:
   huskhomesmenus.warpmenu:
     description: Allows toggling warps menu
     default: false
+
+  huskhomesmenus.pvpmanager.bypass:
+    description: Bypass PvPManager combat restrictions for teleport commands
+    default: op

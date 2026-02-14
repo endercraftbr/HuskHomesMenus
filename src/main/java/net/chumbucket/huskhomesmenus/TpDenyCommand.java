@@ -53,6 +53,12 @@ public final class TpDenyCommand implements CommandExecutor {
             return true;
         }
 
+        // PvPManager: block if in combat
+        if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize(config.getCombatMessage())));
+            return true;
+        }
+
         // Folia-safe: run command logic on the correct scheduler for this player
         Sched.run(p, () -> handle(p, args));
         return true;

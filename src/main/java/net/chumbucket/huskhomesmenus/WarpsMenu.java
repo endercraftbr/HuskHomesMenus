@@ -58,7 +58,7 @@ public final class WarpsMenu implements Listener {
         if (player == null) return;
 
         if (!config.warpsMenuEnabled()) {
-            player.sendMessage(config.msgWithPrefix("messages.warps.disabled", "&cMenu de warps está desativado."));
+            player.sendMessage(config.msgWithPrefix("messages.warps.disabled", "&cWarps menu is disabled."));
             return;
         }
 
@@ -70,7 +70,7 @@ public final class WarpsMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
+            player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
             return;
         }
 
@@ -166,7 +166,7 @@ public final class WarpsMenu implements Listener {
             // ✅ Folia-safe: message on player's thread
             Sched.run(player, () -> {
                 if (player != null && player.isOnline()) {
-                    player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
+                    player.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
                 }
             });
             return null;
@@ -303,7 +303,7 @@ public final class WarpsMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
+            p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
             return;
         }
 
@@ -404,7 +404,7 @@ public final class WarpsMenu implements Listener {
                     if (close) p.closeInventory();
 
                 } catch (Throwable t) {
-                    p.sendMessage(config.msgWithPrefix("messages.warps.teleport_failed", "&cTeletransporte falhou."));
+                    p.sendMessage(config.msgWithPrefix("messages.warps.teleport_failed", "&cTeleport failed."));
                     if (config.debug()) t.printStackTrace();
                 }
             });
@@ -412,7 +412,7 @@ public final class WarpsMenu implements Listener {
             // ✅ Folia-safe: message on player's thread
             Sched.run(p, () -> {
                 if (p.isOnline()) {
-                    p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFalha ao carregar warps."));
+                    p.sendMessage(config.msgWithPrefix("messages.warps.load_failed", "&cFailed to load warps."));
                 }
             });
             return null;
