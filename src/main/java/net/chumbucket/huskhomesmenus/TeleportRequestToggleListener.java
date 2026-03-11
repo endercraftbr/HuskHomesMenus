@@ -39,16 +39,20 @@ public final class TeleportRequestToggleListener implements Listener {
         this.debug = config.debug();
     }
 
-    private enum ReqType { TPA, TPAHERE }
+    private enum ReqType {
+        TPA, TPAHERE
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onReceive(ReceiveTeleportRequestEvent event) {
         // This event may be fired off-region/off-thread on Folia depending on upstream.
-        // We do minimal extraction here, then schedule any Bukkit/Player operations via Sched.
+        // We do minimal extraction here, then schedule any Bukkit/Player operations via
+        // Sched.
 
         final Player target = resolveTargetPlayer(event);
         if (target == null) {
-            if (debug) Bukkit.getLogger().info("target == null; cannot enforce toggle");
+            if (debug)
+                Bukkit.getLogger().info("target == null; cannot enforce toggle");
             return;
         }
 
@@ -84,8 +88,11 @@ public final class TeleportRequestToggleListener implements Listener {
 
                 if (!requesterIsLocal) {
                     long reqId = (System.nanoTime() ^ (System.currentTimeMillis() << 1)) & Long.MAX_VALUE;
-                    boolean ok = messenger.requestSkinByName(requesterName, target.getName(), target.getUniqueId(), reqId);
-                    if (debug) Bukkit.getLogger().info("requestSkinByName(" + requesterName + " -> " + target.getName() + ") ok=" + ok);
+                    boolean ok = messenger.requestSkinByName(requesterName, target.getName(), target.getUniqueId(),
+                            reqId);
+                    if (debug)
+                        Bukkit.getLogger()
+                                .info("requestSkinByName(" + requesterName + " -> " + target.getName() + ") ok=" + ok);
                 }
             }
 
@@ -99,26 +106,38 @@ public final class TeleportRequestToggleListener implements Listener {
 
                     // Folia-safe: dispatchCommand must be scheduled on the target's scheduler
                     Sched.later(target, 1L, () -> {
+                        if (CommandSimulator.isCommandCancelled(target, "/tpaccept " + requesterFinal)) {
+                            PendingRequests.remove(target.getUniqueId(), requesterFinal);
+                            return;
+                        }
+
                         try {
                             Bukkit.dispatchCommand(target, "huskhomes:tpaccept " + requesterFinal);
-                        } catch (Throwable ignored) { }
+                        } catch (Throwable ignored) {
+                        }
                         PendingRequests.remove(target.getUniqueId(), requesterFinal);
                     });
 
-                    if (debug) Bukkit.getLogger().info("tpauto ON for " + target.getName() + "; auto-accepted TPA from " + requesterFinal);
+                    if (debug)
+                        Bukkit.getLogger().info(
+                                "tpauto ON for " + target.getName() + "; auto-accepted TPA from " + requesterFinal);
                 } else {
-                    if (debug) Bukkit.getLogger().info("tpauto ON but requesterName unresolved; cannot auto-accept");
+                    if (debug)
+                        Bukkit.getLogger().info("tpauto ON but requesterName unresolved; cannot auto-accept");
                 }
                 return; // always skip menu when tpauto is ON
             }
 
-            // TPMENU toggle: if target disabled the GUI menu, do nothing (HuskHomes handles normally)
+            // TPMENU toggle: if target disabled the GUI menu, do nothing (HuskHomes handles
+            // normally)
             if (!safe(() -> toggles.isTpMenuOn(target), true)) {
-                if (debug) Bukkit.getLogger().info("tpmenu is OFF for " + target.getName() + "; skipping menu");
+                if (debug)
+                    Bukkit.getLogger().info("tpmenu is OFF for " + target.getName() + "; skipping menu");
                 return;
             }
 
-            // Allowed, menu enabled: do nothing here. Your /tpaccept intercept will open menu when player runs it,
+            // Allowed, menu enabled: do nothing here. Your /tpaccept intercept will open
+            // menu when player runs it,
             // and/or your ConfirmRequestMenu listener handles it when appropriate.
             return;
         }
@@ -129,7 +148,8 @@ public final class TeleportRequestToggleListener implements Listener {
         // Notify TARGET (must be scheduled for Folia safety)
         if (config.isEnabled("messages.target.blocked_notice.enabled", false)) {
             String rn = resolveRequesterName(event);
-            if (rn == null || rn.isBlank()) rn = "someone";
+            if (rn == null || rn.isBlank())
+                rn = "someone";
 
             final String notice = config.msgWithPrefix("messages.target.blocked_notice.text",
                     "&7You blocked a teleport request from &f%sender%&7.")
@@ -156,7 +176,8 @@ public final class TeleportRequestToggleListener implements Listener {
                         "&cThat player has &lTPAHere&r &crequests off.");
             }
         }
-        if (msg == null) msg = "";
+        if (msg == null)
+            msg = "";
 
         // If requester is local, message them directly (schedule on requester)
         final Player requester = resolveRequesterPlayer(event);
@@ -165,31 +186,38 @@ public final class TeleportRequestToggleListener implements Listener {
             if (!msgFinal.isEmpty()) {
                 Sched.run(requester, () -> requester.sendMessage(AMP.deserialize(msgFinal)));
             }
-            if (debug) Bukkit.getLogger().info("Sent local denial to " + requester.getName());
+            if (debug)
+                Bukkit.getLogger().info("Sent local denial to " + requester.getName());
             return;
         }
 
         // Cross-server denial via proxy
         if (messenger == null || !messenger.isEnabled()) {
-            if (debug) Bukkit.getLogger().info("messenger disabled; cannot send cross-server denial");
+            if (debug)
+                Bukkit.getLogger().info("messenger disabled; cannot send cross-server denial");
             return;
         }
 
         final String requesterName = resolveRequesterName(event);
         if (requesterName != null && !requesterName.isBlank() && !msg.isEmpty()) {
             boolean ok = messenger.messagePlayer(requesterName, msg);
-            if (debug) Bukkit.getLogger().info("messenger.messagePlayer -> " + ok);
-            if (ok) return;
+            if (debug)
+                Bukkit.getLogger().info("messenger.messagePlayer -> " + ok);
+            if (ok)
+                return;
         } else {
-            if (debug) Bukkit.getLogger().info("requesterName unresolved; cannot use messagePlayer");
+            if (debug)
+                Bukkit.getLogger().info("requesterName unresolved; cannot use messagePlayer");
         }
 
         final UUID requesterUuid = resolveRequesterUuid(event);
         if (requesterUuid != null && !msg.isEmpty()) {
             boolean ok = tryForwardToIfPresent(messenger, requesterUuid, msg);
-            if (debug) Bukkit.getLogger().info("messenger.forwardTo (reflective) -> " + ok);
+            if (debug)
+                Bukkit.getLogger().info("messenger.forwardTo (reflective) -> " + ok);
         } else {
-            if (debug) Bukkit.getLogger().info("requesterUuid unresolved; cannot forward denial");
+            if (debug)
+                Bukkit.getLogger().info("requesterUuid unresolved; cannot forward denial");
         }
     }
 
@@ -197,7 +225,8 @@ public final class TeleportRequestToggleListener implements Listener {
         try {
             Method m = messenger.getClass().getMethod("forwardTo", UUID.class, String.class);
             Object r = m.invoke(messenger, uuid, msg);
-            if (r instanceof Boolean b) return b;
+            if (r instanceof Boolean b)
+                return b;
             return true;
         } catch (Throwable ignored) {
             return false;
@@ -206,7 +235,8 @@ public final class TeleportRequestToggleListener implements Listener {
 
     private ReqType resolveRequestType(ReceiveTeleportRequestEvent event) {
         String s = event.getClass().getSimpleName().toLowerCase(Locale.ROOT);
-        if (s.contains("here")) return ReqType.TPAHERE;
+        if (s.contains("here"))
+            return ReqType.TPAHERE;
 
         Object requestObj = getPrimaryRequestObject(event);
         if (requestObj != null) {
@@ -220,50 +250,60 @@ public final class TeleportRequestToggleListener implements Listener {
 
     private Player resolveTargetPlayer(ReceiveTeleportRequestEvent event) {
         Object targetObj = invokeAny(event, "getTarget", "target", "getRecipient", "recipient", "getUser", "user");
-        if (targetObj instanceof Player p) return p;
+        if (targetObj instanceof Player p)
+            return p;
 
         Object maybeUuid = invokeAny(targetObj, "getUuid", "uuid", "getUniqueId", "uniqueId");
-        if (maybeUuid instanceof UUID uuid) return Bukkit.getPlayer(uuid);
+        if (maybeUuid instanceof UUID uuid)
+            return Bukkit.getPlayer(uuid);
 
         return null;
     }
 
     private Player resolveRequesterPlayer(ReceiveTeleportRequestEvent event) {
         UUID uuid = resolveRequesterUuid(event);
-        if (uuid == null) return null;
+        if (uuid == null)
+            return null;
         return Bukkit.getPlayer(uuid);
     }
 
     private UUID resolveRequesterUuid(ReceiveTeleportRequestEvent event) {
         Object requesterObj = invokeAny(event, "getRequester", "requester", "getSender", "sender");
         Object uuid1 = invokeAny(requesterObj, "getUuid", "uuid", "getUniqueId", "uniqueId");
-        if (uuid1 instanceof UUID u) return u;
+        if (uuid1 instanceof UUID u)
+            return u;
 
         Object requestObj = getPrimaryRequestObject(event);
         Object uuid2 = invokeAny(requestObj, "getRequesterUuid", "getSenderUuid", "requesterUuid", "senderUuid");
-        if (uuid2 instanceof UUID u2) return u2;
+        if (uuid2 instanceof UUID u2)
+            return u2;
 
         Object requester2 = invokeAny(requestObj, "getRequester", "getSender", "requester", "sender");
         Object uuid3 = invokeAny(requester2, "getUuid", "uuid", "getUniqueId", "uniqueId");
-        if (uuid3 instanceof UUID u3) return u3;
+        if (uuid3 instanceof UUID u3)
+            return u3;
 
         return null;
     }
 
     private String resolveRequesterName(ReceiveTeleportRequestEvent event) {
         Object requesterObj = invokeAny(event, "getRequester", "requester", "getSender", "sender");
-        Object maybeName = invokeAny(requesterObj, "getUsername", "getName", "username", "name", "getPlayerName", "playerName");
-        if (maybeName instanceof String s && !s.isBlank()) return s;
+        Object maybeName = invokeAny(requesterObj, "getUsername", "getName", "username", "name", "getPlayerName",
+                "playerName");
+        if (maybeName instanceof String s && !s.isBlank())
+            return s;
 
         Object requestObj = getPrimaryRequestObject(event);
         if (requestObj != null) {
             Object n2 = invokeAny(requestObj, "getRequesterName", "getSenderName", "getRequesterUsername",
                     "getSenderUsername", "requesterName", "senderName", "requesterUsername", "senderUsername");
-            if (n2 instanceof String s2 && !s2.isBlank()) return s2;
+            if (n2 instanceof String s2 && !s2.isBlank())
+                return s2;
 
             Object ro = invokeAny(requestObj, "getRequester", "getSender", "requester", "sender");
             Object n3 = invokeAny(ro, "getUsername", "getName", "username", "name", "getPlayerName", "playerName");
-            if (n3 instanceof String s3 && !s3.isBlank()) return s3;
+            if (n3 instanceof String s3 && !s3.isBlank())
+                return s3;
         }
 
         return null;
@@ -274,20 +314,28 @@ public final class TeleportRequestToggleListener implements Listener {
     }
 
     private Object invokeAny(Object target, String... methodNames) {
-        if (target == null) return null;
+        if (target == null)
+            return null;
         for (String name : methodNames) {
             try {
                 Method m = target.getClass().getMethod(name);
                 m.setAccessible(true);
                 return m.invoke(target);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+            }
         }
         return null;
     }
 
-    private interface ThrowingSupplier<T> { T get() throws Exception; }
+    private interface ThrowingSupplier<T> {
+        T get() throws Exception;
+    }
 
     private static <T> T safe(ThrowingSupplier<T> s, T def) {
-        try { return s.get(); } catch (Throwable ignored) { return def; }
+        try {
+            return s.get();
+        } catch (Throwable ignored) {
+            return def;
+        }
     }
 }

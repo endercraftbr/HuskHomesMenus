@@ -42,7 +42,7 @@ public final class WarpsMenu implements Listener {
 
     private enum WarpPermMode {
         PER_WARP, // show only warps with huskhomes.warp.<warpname> or huskhomes.warp.*
-        SHOW_ALL  // if player has no per-warp permissions at all, show all warps
+        SHOW_ALL // if player has no per-warp permissions at all, show all warps
     }
 
     public WarpsMenu(HuskHomesMenus plugin, HHMConfig config) {
@@ -55,7 +55,8 @@ public final class WarpsMenu implements Listener {
     }
 
     public void open(Player player, int page) {
-        if (player == null) return;
+        if (player == null)
+            return;
 
         if (!config.warpsMenuEnabled()) {
             player.sendMessage(config.msgWithPrefix("messages.warps.disabled", "&cWarps menu is disabled."));
@@ -81,7 +82,8 @@ public final class WarpsMenu implements Listener {
             final List<Warp> sorted = new ArrayList<>();
             for (Warp w : raw) {
                 String n = safeWarpName(w);
-                if (n == null || n.isBlank()) continue;
+                if (n == null || n.isBlank())
+                    continue;
                 sorted.add(w);
             }
             sorted.sort(Comparator.comparing(w -> {
@@ -91,10 +93,12 @@ public final class WarpsMenu implements Listener {
 
             // ✅ Folia-safe: hop back onto the player's thread via Sched
             Sched.run(player, () -> {
-                if (!player.isOnline()) return;
+                if (!player.isOnline())
+                    return;
 
                 List<Integer> itemSlots = config.warpsItemSlots(rows);
-                if (itemSlots == null || itemSlots.isEmpty()) itemSlots = defaultWarpSlots(size);
+                if (itemSlots == null || itemSlots.isEmpty())
+                    itemSlots = defaultWarpSlots(size);
 
                 // Decide permission mode for this viewer
                 final WarpPermMode mode = determineMode(player, sorted);
@@ -103,12 +107,14 @@ public final class WarpsMenu implements Listener {
                 final List<Warp> visible = new ArrayList<>();
                 for (Warp w : sorted) {
                     String name = safeWarpName(w);
-                    if (name == null || name.isBlank()) continue;
+                    if (name == null || name.isBlank())
+                        continue;
 
                     if (mode == WarpPermMode.SHOW_ALL) {
                         visible.add(w);
                     } else {
-                        if (canUseWarp(player, name)) visible.add(w);
+                        if (canUseWarp(player, name))
+                            visible.add(w);
                     }
                 }
 
@@ -119,14 +125,14 @@ public final class WarpsMenu implements Listener {
                 Inventory inv = Bukkit.createInventory(
                         new WarpsHolder(player.getUniqueId(), clampedPage),
                         size,
-                        config.colorComponent(config.warpsTitle())
-                );
+                        config.colorComponent(config.warpsTitle()));
 
                 // filler
                 if (config.warpsUseFiller()) {
                     ItemStack filler = config.buildItem(config.warpsFillerItem(), Map.of());
                     if (filler != null) {
-                        for (int i = 0; i < size; i++) inv.setItem(i, filler);
+                        for (int i = 0; i < size; i++)
+                            inv.setItem(i, filler);
                     }
                 }
 
@@ -140,18 +146,21 @@ public final class WarpsMenu implements Listener {
                     int slot = itemSlots.get(slotCursor++);
 
                     String warpName = safeWarpName(warp);
-                    if (warpName == null || warpName.isBlank()) continue;
+                    if (warpName == null || warpName.isBlank())
+                        continue;
 
                     boolean canUse = (mode == WarpPermMode.SHOW_ALL) || canUseWarp(player, warpName);
 
                     ItemStack item = buildWarpItem(player, warp, canUse);
-                    if (item != null) inv.setItem(slot, item);
+                    if (item != null)
+                        inv.setItem(slot, item);
                 }
 
                 // empty state
                 if (visible.isEmpty() && itemSlots != null && !itemSlots.isEmpty()) {
                     ItemStack empty = config.buildItem(config.warpsEmptyItem(), Map.of());
-                    if (empty != null) inv.setItem(itemSlots.get(0), empty);
+                    if (empty != null)
+                        inv.setItem(itemSlots.get(0), empty);
                 }
 
                 // nav
@@ -186,15 +195,18 @@ public final class WarpsMenu implements Listener {
         ph.put("%per_page%", String.valueOf(perPage));
         ph.put("%total_warps%", String.valueOf(total));
 
-        if (page > 1) inv.setItem(config.warpsNavPrevSlot(), config.buildItem(config.warpsNavPrevItem(), ph));
+        if (page > 1)
+            inv.setItem(config.warpsNavPrevSlot(), config.buildItem(config.warpsNavPrevItem(), ph));
         inv.setItem(config.warpsNavPageSlot(), config.buildItem(config.warpsNavPageItem(), ph));
-        if (page < pages) inv.setItem(config.warpsNavNextSlot(), config.buildItem(config.warpsNavNextItem(), ph));
+        if (page < pages)
+            inv.setItem(config.warpsNavNextSlot(), config.buildItem(config.warpsNavNextItem(), ph));
         inv.setItem(config.warpsNavCloseSlot(), config.buildItem(config.warpsNavCloseItem(), ph));
     }
 
     private ItemStack buildWarpItem(Player viewer, Warp warp, boolean canUse) {
         final String warpName = safeWarpName(warp);
-        if (warpName == null || warpName.isBlank()) return null;
+        if (warpName == null || warpName.isBlank())
+            return null;
 
         // choose template (teleport vs locked)
         HHMConfig.MenuItemTemplate base = canUse ? config.warpsTeleportItem() : config.warpsLockedItem();
@@ -223,15 +235,18 @@ public final class WarpsMenu implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (!(e.getWhoClicked() instanceof Player p))
+            return;
 
         Inventory top = e.getView().getTopInventory();
-        if (!(top.getHolder() instanceof WarpsHolder holder)) return;
+        if (!(top.getHolder() instanceof WarpsHolder holder))
+            return;
 
         e.setCancelled(true);
 
         int rawSlot = e.getRawSlot();
-        if (rawSlot < 0 || rawSlot >= top.getSize()) return;
+        if (rawSlot < 0 || rawSlot >= top.getSize())
+            return;
 
         // -------------------------
         // NAV clicks + configured commands
@@ -246,11 +261,17 @@ public final class WarpsMenu implements Listener {
                 navPh.put("%player%", p.getName());
                 navPh.put("%page%", String.valueOf(holder.page()));
 
-                runPlayerCommands(p, plugin.getConfig().getStringList("menus.warps.navigation.close_item.click.player_commands"), navPh);
-                runConsoleCommands(plugin.getConfig().getStringList("menus.warps.navigation.close_item.click.console_commands"), navPh);
+                runPlayerCommands(p,
+                        plugin.getConfig().getStringList("menus.warps.navigation.close_item.click.player_commands"),
+                        navPh);
+                runConsoleCommands(
+                        plugin.getConfig().getStringList("menus.warps.navigation.close_item.click.console_commands"),
+                        navPh);
 
-                boolean close = plugin.getConfig().getBoolean("menus.warps.navigation.close_item.click.close_menu", true);
-                if (close) p.closeInventory();
+                boolean close = plugin.getConfig().getBoolean("menus.warps.navigation.close_item.click.close_menu",
+                        true);
+                if (close)
+                    p.closeInventory();
                 return;
             }
 
@@ -261,8 +282,12 @@ public final class WarpsMenu implements Listener {
                 navPh.put("%player%", p.getName());
                 navPh.put("%page%", String.valueOf(holder.page()));
 
-                runPlayerCommands(p, plugin.getConfig().getStringList("menus.warps.navigation.prev_item.click.player_commands"), navPh);
-                runConsoleCommands(plugin.getConfig().getStringList("menus.warps.navigation.prev_item.click.console_commands"), navPh);
+                runPlayerCommands(p,
+                        plugin.getConfig().getStringList("menus.warps.navigation.prev_item.click.player_commands"),
+                        navPh);
+                runConsoleCommands(
+                        plugin.getConfig().getStringList("menus.warps.navigation.prev_item.click.console_commands"),
+                        navPh);
 
                 open(p, holder.page() - 1);
                 return;
@@ -275,8 +300,12 @@ public final class WarpsMenu implements Listener {
                 navPh.put("%player%", p.getName());
                 navPh.put("%page%", String.valueOf(holder.page()));
 
-                runPlayerCommands(p, plugin.getConfig().getStringList("menus.warps.navigation.next_item.click.player_commands"), navPh);
-                runConsoleCommands(plugin.getConfig().getStringList("menus.warps.navigation.next_item.click.console_commands"), navPh);
+                runPlayerCommands(p,
+                        plugin.getConfig().getStringList("menus.warps.navigation.next_item.click.player_commands"),
+                        navPh);
+                runConsoleCommands(
+                        plugin.getConfig().getStringList("menus.warps.navigation.next_item.click.console_commands"),
+                        navPh);
 
                 open(p, holder.page() + 1);
                 return;
@@ -289,15 +318,20 @@ public final class WarpsMenu implements Listener {
                 navPh.put("%player%", p.getName());
                 navPh.put("%page%", String.valueOf(holder.page()));
 
-                runPlayerCommands(p, plugin.getConfig().getStringList("menus.warps.navigation.page_item.click.player_commands"), navPh);
-                runConsoleCommands(plugin.getConfig().getStringList("menus.warps.navigation.page_item.click.console_commands"), navPh);
+                runPlayerCommands(p,
+                        plugin.getConfig().getStringList("menus.warps.navigation.page_item.click.player_commands"),
+                        navPh);
+                runConsoleCommands(
+                        plugin.getConfig().getStringList("menus.warps.navigation.page_item.click.console_commands"),
+                        navPh);
 
                 return;
             }
         }
 
         ItemStack clicked = top.getItem(rawSlot);
-        if (clicked == null || clicked.getType() == Material.AIR) return;
+        if (clicked == null || clicked.getType() == Material.AIR)
+            return;
 
         final HuskHomesAPI api;
         try {
@@ -311,10 +345,12 @@ public final class WarpsMenu implements Listener {
         final int rows = top.getSize() / 9;
 
         List<Integer> itemSlots = config.warpsItemSlots(rows);
-        if (itemSlots == null || itemSlots.isEmpty()) itemSlots = defaultWarpSlots(top.getSize());
+        if (itemSlots == null || itemSlots.isEmpty())
+            itemSlots = defaultWarpSlots(top.getSize());
 
         int slotIndex = itemSlots.indexOf(rawSlot);
-        if (slotIndex < 0) return;
+        if (slotIndex < 0)
+            return;
 
         final int perPage = Math.max(1, itemSlots.size());
         final int start = (Math.max(1, page) - 1) * perPage;
@@ -326,7 +362,8 @@ public final class WarpsMenu implements Listener {
             final List<Warp> sorted = new ArrayList<>();
             for (Warp w : raw) {
                 String n = safeWarpName(w);
-                if (n == null || n.isBlank()) continue;
+                if (n == null || n.isBlank())
+                    continue;
                 sorted.add(w);
             }
             sorted.sort(Comparator.comparing(w -> {
@@ -340,25 +377,30 @@ public final class WarpsMenu implements Listener {
             final List<Warp> visible = new ArrayList<>();
             for (Warp w : sorted) {
                 String name = safeWarpName(w);
-                if (name == null || name.isBlank()) continue;
+                if (name == null || name.isBlank())
+                    continue;
 
                 if (mode == WarpPermMode.SHOW_ALL) {
                     visible.add(w);
                 } else {
-                    if (canUseWarp(p, name)) visible.add(w);
+                    if (canUseWarp(p, name))
+                        visible.add(w);
                 }
             }
 
             int idx = start + slotIndex;
-            if (idx < 0 || idx >= visible.size()) return;
+            if (idx < 0 || idx >= visible.size())
+                return;
 
             Warp targetWarp = visible.get(idx);
             String warpName = safeWarpName(targetWarp);
 
             // ✅ Folia-safe: hop back onto the player's thread via Sched
             Sched.run(p, () -> {
-                if (!p.isOnline()) return;
-                if (warpName == null || warpName.isBlank()) return;
+                if (!p.isOnline())
+                    return;
+                if (warpName == null || warpName.isBlank())
+                    return;
 
                 Map<String, String> ph = new HashMap<>();
                 ph.put("%player%", p.getName());
@@ -381,13 +423,19 @@ public final class WarpsMenu implements Listener {
 
                     boolean close = plugin.getConfig().getBoolean(
                             "menus.warps.warp_items.locked.click.close_menu", false);
-                    if (close) p.closeInventory();
+                    if (close)
+                        p.closeInventory();
                     return;
                 }
 
                 try {
                     // ✅ TELEPORT click actions (override first, then global)
                     // global: menus.warps.warp_items.teleport.click.*
+
+                    if (CommandSimulator.isCommandCancelled(p, "/warp " + warpName)) {
+                        return;
+                    }
+
                     runClickActions(p, warpName, "menus.warps.warp_items.teleport.click", ph);
 
                     OnlineUser user = api.adaptUser(p);
@@ -401,11 +449,13 @@ public final class WarpsMenu implements Listener {
 
                     boolean close = plugin.getConfig().getBoolean(
                             "menus.warps.warp_items.teleport.click.close_menu", true);
-                    if (close) p.closeInventory();
+                    if (close)
+                        p.closeInventory();
 
                 } catch (Throwable t) {
                     p.sendMessage(config.msgWithPrefix("messages.warps.teleport_failed", "&cTeleport failed."));
-                    if (config.debug()) t.printStackTrace();
+                    if (config.debug())
+                        t.printStackTrace();
                 }
             });
         }).exceptionally(ex -> {
@@ -422,7 +472,8 @@ public final class WarpsMenu implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
         Inventory top = e.getView().getTopInventory();
-        if (!(top.getHolder() instanceof WarpsHolder)) return;
+        if (!(top.getHolder() instanceof WarpsHolder))
+            return;
         // nothing needed
     }
 
@@ -431,7 +482,8 @@ public final class WarpsMenu implements Listener {
     // -------------------------
 
     private void runClickActions(Player p, String warpName, String globalClickBasePath, Map<String, String> ph) {
-        if (p == null || globalClickBasePath == null) return;
+        if (p == null || globalClickBasePath == null)
+            return;
 
         // 1) per-warp override click path (only if present)
         // menus.warps.warp_overrides.<warp>.item.click.player_commands
@@ -448,50 +500,64 @@ public final class WarpsMenu implements Listener {
     }
 
     private void runPlayerCommands(Player p, List<String> cmds, Map<String, String> ph) {
-        if (p == null || cmds == null || cmds.isEmpty()) return;
+        if (p == null || cmds == null || cmds.isEmpty())
+            return;
 
         for (String raw : cmds) {
-            if (raw == null) continue;
+            if (raw == null)
+                continue;
             String cmd = applyPlaceholders(raw, ph);
-            if (cmd == null) continue;
+            if (cmd == null)
+                continue;
 
             cmd = cmd.trim();
-            if (cmd.isEmpty()) continue;
+            if (cmd.isEmpty())
+                continue;
 
-            if (cmd.startsWith("/")) cmd = cmd.substring(1);
+            if (cmd.startsWith("/"))
+                cmd = cmd.substring(1);
 
             try {
                 Bukkit.dispatchCommand(p, cmd);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
     private void runConsoleCommands(List<String> cmds, Map<String, String> ph) {
-        if (cmds == null || cmds.isEmpty()) return;
+        if (cmds == null || cmds.isEmpty())
+            return;
 
         for (String raw : cmds) {
-            if (raw == null) continue;
+            if (raw == null)
+                continue;
             String cmd = applyPlaceholders(raw, ph);
-            if (cmd == null) continue;
+            if (cmd == null)
+                continue;
 
             cmd = cmd.trim();
-            if (cmd.isEmpty()) continue;
+            if (cmd.isEmpty())
+                continue;
 
-            if (cmd.startsWith("/")) cmd = cmd.substring(1);
+            if (cmd.startsWith("/"))
+                cmd = cmd.substring(1);
 
             try {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
     private String applyPlaceholders(String s, Map<String, String> ph) {
-        if (s == null) return null;
+        if (s == null)
+            return null;
         String out = s;
 
         if (ph != null && !ph.isEmpty()) {
             for (Map.Entry<String, String> e : ph.entrySet()) {
-                if (e.getKey() == null) continue;
+                if (e.getKey() == null)
+                    continue;
                 out = out.replace(e.getKey(), e.getValue() == null ? "" : e.getValue());
             }
         }
@@ -504,24 +570,30 @@ public final class WarpsMenu implements Listener {
     // -------------------------
 
     private boolean canUseWarp(Player p, String warpName) {
-        if (p == null) return false;
-        if (warpName == null || warpName.isBlank()) return false;
+        if (p == null)
+            return false;
+        if (warpName == null || warpName.isBlank())
+            return false;
 
         String node = "huskhomes.warp." + warpName.toLowerCase(Locale.ROOT);
         return p.hasPermission("huskhomes.warp.*") || p.hasPermission(node);
     }
 
     private WarpPermMode determineMode(Player p, List<Warp> sortedWarps) {
-        if (p == null) return WarpPermMode.SHOW_ALL;
+        if (p == null)
+            return WarpPermMode.SHOW_ALL;
 
-        if (p.hasPermission("huskhomes.warp.*")) return WarpPermMode.PER_WARP;
+        if (p.hasPermission("huskhomes.warp.*"))
+            return WarpPermMode.PER_WARP;
 
         if (sortedWarps != null) {
             for (Warp w : sortedWarps) {
                 String name = safeWarpName(w);
-                if (name == null || name.isBlank()) continue;
+                if (name == null || name.isBlank())
+                    continue;
                 String node = "huskhomes.warp." + name.toLowerCase(Locale.ROOT);
-                if (p.hasPermission(node)) return WarpPermMode.PER_WARP;
+                if (p.hasPermission(node))
+                    return WarpPermMode.PER_WARP;
             }
         }
 
@@ -543,18 +615,21 @@ public final class WarpsMenu implements Listener {
 
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            if (!blocked.contains(i)) out.add(i);
+            if (!blocked.contains(i))
+                out.add(i);
         }
         return out;
     }
 
     private void playSound(Player p, String preferred, String fallback) {
         String soundName = (preferred != null && !preferred.isBlank()) ? preferred : fallback;
-        if (soundName == null || soundName.isBlank()) return;
+        if (soundName == null || soundName.isBlank())
+            return;
         try {
             Sound s = Sound.valueOf(soundName.toUpperCase(Locale.ROOT));
             p.playSound(p.getLocation(), s, 1f, 1f);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
     }
 
     // -------------------------
@@ -562,76 +637,92 @@ public final class WarpsMenu implements Listener {
     // -------------------------
 
     private String safeWarpName(Warp w) {
-        if (w == null) return null;
+        if (w == null)
+            return null;
         try {
             Object meta = w.getClass().getField("meta").get(w);
             if (meta != null) {
                 Object name = meta.getClass().getField("name").get(meta);
-                if (name != null) return String.valueOf(name);
+                if (name != null)
+                    return String.valueOf(name);
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
         try {
             Method m = w.getClass().getMethod("getName");
             Object o = m.invoke(w);
             return o == null ? null : String.valueOf(o);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
         return null;
     }
 
     private String safeWarpDescription(Warp w) {
-        if (w == null) return "";
+        if (w == null)
+            return "";
         try {
             Object meta = w.getClass().getField("meta").get(w);
             if (meta != null) {
                 Object desc = meta.getClass().getField("description").get(meta);
                 return desc == null ? "" : String.valueOf(desc);
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
         try {
             Method m = w.getClass().getMethod("getDescription");
             Object o = m.invoke(w);
             return o == null ? "" : String.valueOf(o);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
         return "";
     }
 
     private String safeWarpServer(Warp w) {
-        if (w == null) return "";
+        if (w == null)
+            return "";
 
         try {
             Method m = w.getClass().getMethod("getServer");
             Object serverObj = m.invoke(w);
             String name = extractNameLike(serverObj);
-            if (!name.isBlank()) return name;
-        } catch (Throwable ignored) {}
+            if (!name.isBlank())
+                return name;
+        } catch (Throwable ignored) {
+        }
 
         try {
             Object meta = w.getClass().getField("meta").get(w);
             if (meta != null) {
                 Object serverObj = meta.getClass().getField("server").get(meta);
                 String name = extractNameLike(serverObj);
-                if (!name.isBlank()) return name;
+                if (!name.isBlank())
+                    return name;
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         return "";
     }
 
     private String safeWarpWorld(Warp w) {
-        if (w == null) return "";
+        if (w == null)
+            return "";
 
         Object worldObj = null;
 
         try {
             Method m = w.getClass().getMethod("getWorld");
             worldObj = m.invoke(w);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         if (worldObj == null) {
             try {
                 Object meta = w.getClass().getField("meta").get(w);
-                if (meta != null) worldObj = meta.getClass().getField("world").get(meta);
-            } catch (Throwable ignored) {}
+                if (meta != null)
+                    worldObj = meta.getClass().getField("world").get(meta);
+            } catch (Throwable ignored) {
+            }
         }
 
         String name = extractNameLike(worldObj);
@@ -639,33 +730,46 @@ public final class WarpsMenu implements Listener {
     }
 
     private String safeWarpDimension(Warp w) {
-        if (w == null) return "";
+        if (w == null)
+            return "";
 
         try {
             Method m = w.getClass().getMethod("getDimension");
             Object o = m.invoke(w);
             String s = (o == null) ? "" : String.valueOf(o);
-            if (!s.isBlank() && !looksLikeObjectToString(s)) return s;
-        } catch (Throwable ignored) {}
+            if (!s.isBlank() && !looksLikeObjectToString(s))
+                return s;
+        } catch (Throwable ignored) {
+        }
 
         try {
             Object meta = w.getClass().getField("meta").get(w);
             if (meta != null) {
                 Object dim = null;
-                try { dim = meta.getClass().getField("dimension").get(meta); } catch (Throwable ignored2) {}
+                try {
+                    dim = meta.getClass().getField("dimension").get(meta);
+                } catch (Throwable ignored2) {
+                }
                 if (dim == null) {
-                    try { dim = meta.getClass().getField("environment").get(meta); } catch (Throwable ignored2) {}
+                    try {
+                        dim = meta.getClass().getField("environment").get(meta);
+                    } catch (Throwable ignored2) {
+                    }
                 }
                 String s = extractNameLike(dim);
-                if (!s.isBlank()) return s;
+                if (!s.isBlank())
+                    return s;
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         String worldName = safeWarpWorld(w);
-        if (worldName == null || worldName.isBlank()) return "";
+        if (worldName == null || worldName.isBlank())
+            return "";
 
         World bw = Bukkit.getWorld(worldName);
-        if (bw == null) return "";
+        if (bw == null)
+            return "";
 
         return switch (bw.getEnvironment()) {
             case NETHER -> "Nether";
@@ -675,7 +779,8 @@ public final class WarpsMenu implements Listener {
     }
 
     private String safeWarpCoords(Warp w) {
-        if (w == null) return "";
+        if (w == null)
+            return "";
 
         Double x = null, y = null, z = null;
 
@@ -687,10 +792,14 @@ public final class WarpsMenu implements Listener {
             Object oy = my.invoke(w);
             Object oz = mz.invoke(w);
 
-            if (ox instanceof Number nx) x = nx.doubleValue();
-            if (oy instanceof Number ny) y = ny.doubleValue();
-            if (oz instanceof Number nz) z = nz.doubleValue();
-        } catch (Throwable ignored) {}
+            if (ox instanceof Number nx)
+                x = nx.doubleValue();
+            if (oy instanceof Number ny)
+                y = ny.doubleValue();
+            if (oz instanceof Number nz)
+                z = nz.doubleValue();
+        } catch (Throwable ignored) {
+        }
 
         if (x == null || y == null || z == null) {
             try {
@@ -700,14 +809,19 @@ public final class WarpsMenu implements Listener {
                     Object oy = meta.getClass().getField("y").get(meta);
                     Object oz = meta.getClass().getField("z").get(meta);
 
-                    if (x == null && ox instanceof Number nx) x = nx.doubleValue();
-                    if (y == null && oy instanceof Number ny) y = ny.doubleValue();
-                    if (z == null && oz instanceof Number nz) z = nz.doubleValue();
+                    if (x == null && ox instanceof Number nx)
+                        x = nx.doubleValue();
+                    if (y == null && oy instanceof Number ny)
+                        y = ny.doubleValue();
+                    if (z == null && oz instanceof Number nz)
+                        z = nz.doubleValue();
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+            }
         }
 
-        if (x == null || y == null || z == null) return "";
+        if (x == null || y == null || z == null)
+            return "";
 
         long rx = Math.round(x);
         long ry = Math.round(y);
@@ -717,19 +831,25 @@ public final class WarpsMenu implements Listener {
     }
 
     private String extractNameLike(Object obj) {
-        if (obj == null) return "";
-        if (obj instanceof String s) return s;
+        if (obj == null)
+            return "";
+        if (obj instanceof String s)
+            return s;
 
         try {
             Method m = obj.getClass().getMethod("getName");
             Object o = m.invoke(obj);
-            if (o != null) return String.valueOf(o);
-        } catch (Throwable ignored) {}
+            if (o != null)
+                return String.valueOf(o);
+        } catch (Throwable ignored) {
+        }
 
         try {
             Object o = obj.getClass().getField("name").get(obj);
-            if (o != null) return String.valueOf(o);
-        } catch (Throwable ignored) {}
+            if (o != null)
+                return String.valueOf(o);
+        } catch (Throwable ignored) {
+        }
 
         String s = String.valueOf(obj);
         return looksLikeObjectToString(s) ? "" : s;
@@ -752,8 +872,13 @@ public final class WarpsMenu implements Listener {
             this.page = page;
         }
 
-        public UUID viewer() { return viewer; }
-        public int page() { return page; }
+        public UUID viewer() {
+            return viewer;
+        }
+
+        public int page() {
+            return page;
+        }
 
         @Override
         public Inventory getInventory() {
