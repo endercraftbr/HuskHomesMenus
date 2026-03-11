@@ -51,9 +51,8 @@ public final class HomesMenu implements Listener {
 
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
 
-    // Matches: "1", "Home 1", "home_1", "home-1", "HOME   12" (case-insensitive)
-    private static final Pattern HOME_INDEX_PATTERN =
-            Pattern.compile("(?i)^\\s*(?:home\\s*[-_ ]*)?(\\d+)\\s*$");
+    // Matches: "1", "Home 1", "home_1", "home-1", "HOME 12" (case-insensitive)
+    private static final Pattern HOME_INDEX_PATTERN = Pattern.compile("(?i)^\\s*(?:home\\s*[-_ ]*)?(\\d+)\\s*$");
 
     private final JavaPlugin plugin;
     private final HHMConfig config;
@@ -79,7 +78,7 @@ public final class HomesMenu implements Listener {
         final BlockData originalData;
 
         SignSession(int returnPage, int homeNumber,
-                    Location signLoc, Material originalType, BlockData originalData) {
+                Location signLoc, Material originalType, BlockData originalData) {
             this.returnPage = returnPage;
             this.homeNumber = homeNumber;
             this.signLoc = signLoc;
@@ -101,13 +100,15 @@ public final class HomesMenu implements Listener {
     // ✅ NO-ITALICS FIX: force ITALIC=false on name + lore components
     // ---------------------------------------------------------------------
     private Component deitalicize(Component c) {
-        if (c == null) return Component.empty();
+        if (c == null)
+            return Component.empty();
 
         Component out = c.decoration(TextDecoration.ITALIC, false);
 
         if (!out.children().isEmpty()) {
             List<Component> kids = new ArrayList<>(out.children().size());
-            for (Component child : out.children()) kids.add(deitalicize(child));
+            for (Component child : out.children())
+                kids.add(deitalicize(child));
             out = out.children(kids);
         }
 
@@ -115,29 +116,35 @@ public final class HomesMenu implements Listener {
     }
 
     private ItemStack buildNoItalics(HHMConfig.MenuItemTemplate tpl, Map<String, String> placeholders) {
-        if (tpl == null) return new ItemStack(Material.AIR);
+        if (tpl == null)
+            return new ItemStack(Material.AIR);
 
         ItemStack item = config.buildItem(tpl, placeholders == null ? Map.of() : placeholders);
-        if (item == null || item.getType() == Material.AIR) return item;
+        if (item == null || item.getType() == Material.AIR)
+            return item;
 
         try {
             var meta = item.getItemMeta();
-            if (meta == null) return item;
+            if (meta == null)
+                return item;
 
             Component name = meta.displayName();
-            if (name == null) name = AMP.deserialize(" ");
+            if (name == null)
+                name = AMP.deserialize(" ");
 
             meta.displayName(deitalicize(name));
 
             List<Component> lore = meta.lore();
             if (lore != null && !lore.isEmpty()) {
                 List<Component> fixed = new ArrayList<>(lore.size());
-                for (Component line : lore) fixed.add(deitalicize(line));
+                for (Component line : lore)
+                    fixed.add(deitalicize(line));
                 meta.lore(fixed);
             }
 
             item.setItemMeta(meta);
-        } catch (Throwable ignored) { }
+        } catch (Throwable ignored) {
+        }
 
         return item;
     }
@@ -146,7 +153,8 @@ public final class HomesMenu implements Listener {
     // ✅ Click command runner (PLAYER + CONSOLE)
     // ---------------------------------------------------------------------
     private void runClickCommandsFromSection(Player p, ConfigurationSection sec, Map<String, String> ph) {
-        if (p == null || sec == null) return;
+        if (p == null || sec == null)
+            return;
 
         List<String> playerCmds = null;
         List<String> consoleCmds = null;
@@ -173,10 +181,12 @@ public final class HomesMenu implements Listener {
     }
 
     private void runClickCommandsFromPaths(Player p, Map<String, String> ph, String... paths) {
-        if (p == null || paths == null || paths.length == 0) return;
+        if (p == null || paths == null || paths.length == 0)
+            return;
 
         for (String path : paths) {
-            if (path == null || path.isBlank()) continue;
+            if (path == null || path.isBlank())
+                continue;
 
             ConfigurationSection sec = plugin.getConfig().getConfigurationSection(path);
             if (sec != null) {
@@ -193,54 +203,66 @@ public final class HomesMenu implements Listener {
     }
 
     private void dispatchCommandListAsPlayer(Player p, List<String> cmds, Map<String, String> ph) {
-        if (p == null || cmds == null || cmds.isEmpty()) return;
+        if (p == null || cmds == null || cmds.isEmpty())
+            return;
 
         for (String raw : cmds) {
-            if (raw == null) continue;
+            if (raw == null)
+                continue;
 
             String cmd = raw;
 
             if (ph != null) {
                 for (Map.Entry<String, String> e : ph.entrySet()) {
-                    if (e.getKey() == null) continue;
+                    if (e.getKey() == null)
+                        continue;
                     cmd = cmd.replace(e.getKey(), e.getValue() == null ? "" : e.getValue());
                 }
             }
 
             cmd = cmd.trim();
-            if (cmd.isEmpty()) continue;
+            if (cmd.isEmpty())
+                continue;
 
-            if (cmd.startsWith("/")) cmd = cmd.substring(1);
+            if (cmd.startsWith("/"))
+                cmd = cmd.substring(1);
 
             try {
                 Bukkit.dispatchCommand(p, cmd);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
     private void dispatchCommandListAsConsole(List<String> cmds, Map<String, String> ph) {
-        if (cmds == null || cmds.isEmpty()) return;
+        if (cmds == null || cmds.isEmpty())
+            return;
 
         for (String raw : cmds) {
-            if (raw == null) continue;
+            if (raw == null)
+                continue;
 
             String cmd = raw;
 
             if (ph != null) {
                 for (Map.Entry<String, String> e : ph.entrySet()) {
-                    if (e.getKey() == null) continue;
+                    if (e.getKey() == null)
+                        continue;
                     cmd = cmd.replace(e.getKey(), e.getValue() == null ? "" : e.getValue());
                 }
             }
 
             cmd = cmd.trim();
-            if (cmd.isEmpty()) continue;
+            if (cmd.isEmpty())
+                continue;
 
-            if (cmd.startsWith("/")) cmd = cmd.substring(1);
+            if (cmd.startsWith("/"))
+                cmd = cmd.substring(1);
 
             try {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -250,10 +272,10 @@ public final class HomesMenu implements Listener {
 
     public static final class HomesHolder implements InventoryHolder {
         private final UUID owner;
-        private final int page;       // 0-based
-        private final int maxHomes;   // HuskHomes max
-        private final int perPage;    // homes per page
-        private final Layout layout;  // frozen layout used to render (for click math)
+        private final int page; // 0-based
+        private final int maxHomes; // HuskHomes max
+        private final int perPage; // homes per page
+        private final Layout layout; // frozen layout used to render (for click math)
         private final boolean navEnabled;
         private final int navPrevSlot, navPageSlot, navNextSlot, navCloseSlot;
 
@@ -261,9 +283,9 @@ public final class HomesMenu implements Listener {
         private final Map<Integer, String> slotToActualHomeName = new HashMap<>();
 
         private HomesHolder(UUID owner, int page, int maxHomes, int perPage,
-                            Layout layout,
-                            boolean navEnabled,
-                            int navPrevSlot, int navPageSlot, int navNextSlot, int navCloseSlot) {
+                Layout layout,
+                boolean navEnabled,
+                int navPrevSlot, int navPageSlot, int navNextSlot, int navCloseSlot) {
             this.owner = owner;
             this.page = page;
             this.maxHomes = maxHomes;
@@ -276,28 +298,60 @@ public final class HomesMenu implements Listener {
             this.navCloseSlot = navCloseSlot;
         }
 
-        public UUID owner() { return owner; }
-        public int page() { return page; }
-        public int maxHomes() { return maxHomes; }
-        public int perPage() { return perPage; }
-        public Layout layout() { return layout; }
+        public UUID owner() {
+            return owner;
+        }
 
-        public boolean navEnabled() { return navEnabled; }
-        public int navPrevSlot() { return navPrevSlot; }
-        public int navPageSlot() { return navPageSlot; }
-        public int navNextSlot() { return navNextSlot; }
-        public int navCloseSlot() { return navCloseSlot; }
+        public int page() {
+            return page;
+        }
 
-        public Map<Integer, String> slotToActualHomeName() { return slotToActualHomeName; }
+        public int maxHomes() {
+            return maxHomes;
+        }
+
+        public int perPage() {
+            return perPage;
+        }
+
+        public Layout layout() {
+            return layout;
+        }
+
+        public boolean navEnabled() {
+            return navEnabled;
+        }
+
+        public int navPrevSlot() {
+            return navPrevSlot;
+        }
+
+        public int navPageSlot() {
+            return navPageSlot;
+        }
+
+        public int navNextSlot() {
+            return navNextSlot;
+        }
+
+        public int navCloseSlot() {
+            return navCloseSlot;
+        }
+
+        public Map<Integer, String> slotToActualHomeName() {
+            return slotToActualHomeName;
+        }
 
         @Override
-        public Inventory getInventory() { return null; } // not used
+        public Inventory getInventory() {
+            return null;
+        } // not used
     }
 
     public static final class DeleteConfirmHolder implements InventoryHolder {
         private final UUID owner;
-        private final int returnPage;        // the page to return to in homes menu
-        private final int homeNumber;        // slot number (1..maxHomes)
+        private final int returnPage; // the page to return to in homes menu
+        private final int homeNumber; // slot number (1..maxHomes)
         private final String actualHomeName; // actual HuskHomes name to delete
 
         private final int rows;
@@ -308,8 +362,8 @@ public final class HomesMenu implements Listener {
         private final int confirmSlot;
 
         private DeleteConfirmHolder(UUID owner, int returnPage, int homeNumber, String actualHomeName,
-                                    int rows, boolean useFiller,
-                                    int cancelSlot, int homeSlot, int confirmSlot) {
+                int rows, boolean useFiller,
+                int cancelSlot, int homeSlot, int confirmSlot) {
             this.owner = owner;
             this.returnPage = returnPage;
             this.homeNumber = homeNumber;
@@ -321,20 +375,46 @@ public final class HomesMenu implements Listener {
             this.confirmSlot = confirmSlot;
         }
 
-        public UUID owner() { return owner; }
-        public int returnPage() { return returnPage; }
-        public int homeNumber() { return homeNumber; }
-        public String actualHomeName() { return actualHomeName; }
+        public UUID owner() {
+            return owner;
+        }
 
-        public int rows() { return rows; }
-        public boolean useFiller() { return useFiller; }
+        public int returnPage() {
+            return returnPage;
+        }
 
-        public int cancelSlot() { return cancelSlot; }
-        public int homeSlot() { return homeSlot; }
-        public int confirmSlot() { return confirmSlot; }
+        public int homeNumber() {
+            return homeNumber;
+        }
+
+        public String actualHomeName() {
+            return actualHomeName;
+        }
+
+        public int rows() {
+            return rows;
+        }
+
+        public boolean useFiller() {
+            return useFiller;
+        }
+
+        public int cancelSlot() {
+            return cancelSlot;
+        }
+
+        public int homeSlot() {
+            return homeSlot;
+        }
+
+        public int confirmSlot() {
+            return confirmSlot;
+        }
 
         @Override
-        public Inventory getInventory() { return null; } // not used
+        public Inventory getInventory() {
+            return null;
+        } // not used
     }
 
     // Frozen layout snapshot used for build + click calculations
@@ -354,7 +434,7 @@ public final class HomesMenu implements Listener {
         final boolean centerBeds;
 
         Layout(int rows, int columns, int teleportStartSlot, int actionStartSlot,
-               int actionOffsetRows, int lineStrideRows, boolean useFiller, boolean centerBeds) {
+                int actionOffsetRows, int lineStrideRows, boolean useFiller, boolean centerBeds) {
             this.rows = rows;
             this.columns = columns;
             this.teleportStartSlot = teleportStartSlot;
@@ -375,8 +455,10 @@ public final class HomesMenu implements Listener {
     }
 
     public void open(Player player, int page) {
-        if (player == null || !player.isOnline()) return;
-        if (!config.homesMenuEnabled()) return;
+        if (player == null || !player.isOnline())
+            return;
+        if (!config.homesMenuEnabled())
+            return;
 
         final int maxHomes = getMaxHomes(player);
 
@@ -384,7 +466,8 @@ public final class HomesMenu implements Listener {
         try {
             api = HuskHomesAPI.getInstance();
         } catch (Throwable t) {
-            player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cHuskHomes API not available.")));
+            player.sendMessage(
+                    AMP.deserialize(config.prefix()).append(AMP.deserialize("&cHuskHomes API not available.")));
             return;
         }
 
@@ -393,16 +476,19 @@ public final class HomesMenu implements Listener {
         api.getUserHomes(user).thenAccept(homeList -> {
             // hop to correct thread (Folia-safe)
             Sched.run(player, () -> {
-                if (!player.isOnline()) return;
+                if (!player.isOnline())
+                    return;
                 buildAndOpen(player, Math.max(0, page), maxHomes, homeList == null ? List.of() : homeList);
             });
         }).exceptionally(ex -> {
             Sched.run(player, () -> {
                 if (player.isOnline()) {
-                    player.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cFailed to load homes.")));
+                    player.sendMessage(
+                            AMP.deserialize(config.prefix()).append(AMP.deserialize("&cFailed to load homes.")));
                 }
             });
-            if (config.debug()) plugin.getLogger().warning("Failed to load homes: " + ex.getMessage());
+            if (config.debug())
+                plugin.getLogger().warning("Failed to load homes: " + ex.getMessage());
             return null;
         });
     }
@@ -412,14 +498,17 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private int perLineCenterOffset(Layout l, int itemsThisLine) {
-        if (l == null || !l.centerBeds) return 0;
+        if (l == null || !l.centerBeds)
+            return 0;
 
         int cols = Math.max(1, l.columns);
         int items = Math.max(0, Math.min(itemsThisLine, cols));
         int diff = cols - items;
-        if (diff <= 0) return 0;
+        if (diff <= 0)
+            return 0;
 
-        // Use ceil(diff/2) so a single missing item shifts by 1 (looks centered in a 9-wide GUI)
+        // Use ceil(diff/2) so a single missing item shifts by 1 (looks centered in a
+        // 9-wide GUI)
         return (diff + 1) / 2;
     }
 
@@ -428,22 +517,48 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private void buildAndOpen(Player player, int requestedPage, int maxHomes, List<Home> homes) {
-        final int rows = clamp(config.homesRows(), 1, 6);
-        final int cols = clamp(config.homesLayoutColumns(), 1, 9);
+        int overrideRows;
+        int overrideTeleportStart = 10;
+        int overrideActionStart = 19;
+        int overrideLineStrideRows;
+
+        int overrideNavPrevSlot, overrideNavPageSlot, overrideNavNextSlot, overrideNavCloseSlot;
+
+        if (maxHomes <= 7) {
+            overrideRows = 3;
+            overrideLineStrideRows = 1;
+
+            overrideNavPrevSlot = 18;
+            overrideNavPageSlot = 22;
+            overrideNavNextSlot = 26;
+            overrideNavCloseSlot = 26;
+        } else {
+            overrideRows = 6;
+            overrideLineStrideRows = 2; // Bed row, action row
+
+            overrideNavPrevSlot = 48; // Left of page
+            overrideNavPageSlot = 49; // Center page
+            overrideNavNextSlot = 50; // Right of page
+            overrideNavCloseSlot = 53; // Bottom right corner
+        }
+
+        final int rows = overrideRows;
+        final int cols = 7; // Fixed 7 columns for both styles
 
         // config flag: menus.homes.center (default true)
         final boolean centerBeds = plugin.getConfig().getBoolean("menus.homes.center", true);
 
         // ✅ NO grid-width centering: use configured start slots as-is
-        final int teleportStart = clamp(config.homesTeleportRowStartSlot(), 0, rows * 9 - 1);
-        final int actionStart   = clamp(config.homesActionRowStartSlot(), 0, rows * 9 - 1);
+        final int teleportStart = clamp(overrideTeleportStart, 0, rows * 9 - 1);
+        final int actionStart = clamp(overrideActionStart, 0, rows * 9 - 1);
 
         final int actionOffsetRows = Math.max(1, config.homesActionRowOffsetRows());
-        final int lineStrideRows = Math.max(1, config.homesLineStrideRows());
+        final int lineStrideRows = overrideLineStrideRows;
 
         final boolean useFiller = config.homesUseFiller();
 
-        Layout layout = new Layout(rows, cols, teleportStart, actionStart, actionOffsetRows, lineStrideRows, useFiller, centerBeds);
+        Layout layout = new Layout(rows, cols, teleportStart, actionStart, actionOffsetRows, lineStrideRows, useFiller,
+                centerBeds);
 
         int lines = Math.max(1, computeLinesThatFit(layout));
         int perPage = Math.max(1, lines * cols);
@@ -460,11 +575,10 @@ public final class HomesMenu implements Listener {
                 perPage,
                 layout,
                 navEnabled,
-                config.homesNavPrevSlot(),
-                config.homesNavPageSlot(),
-                config.homesNavNextSlot(),
-                config.homesNavCloseSlot()
-        );
+                overrideNavPrevSlot,
+                overrideNavPageSlot,
+                overrideNavNextSlot,
+                overrideNavCloseSlot);
 
         Inventory inv = Bukkit.createInventory(holder, rows * 9, AMP.deserialize(config.homesTitle()));
         renderIntoInventory(inv, holder, page, pages, maxHomes, homes);
@@ -476,7 +590,8 @@ public final class HomesMenu implements Listener {
     /**
      * Re-renders the homes menu into an existing inventory (no flicker).
      */
-    private void renderIntoInventory(Inventory inv, HomesHolder holder, int page, int pages, int maxHomes, List<Home> homes) {
+    private void renderIntoInventory(Inventory inv, HomesHolder holder, int page, int pages, int maxHomes,
+            List<Home> homes) {
         Layout layout = holder.layout();
         boolean useFiller = layout.useFiller;
 
@@ -484,18 +599,22 @@ public final class HomesMenu implements Listener {
 
         if (useFiller) {
             ItemStack filler = buildNoItalics(config.homesFillerItem(), Map.of());
-            for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, filler);
+            for (int i = 0; i < inv.getSize(); i++)
+                inv.setItem(i, filler);
         }
 
         // name -> Home object
         Map<String, Home> homeByName = new HashMap<>();
         if (homes != null) {
             for (Home h : homes) {
-                if (h == null) continue;
+                if (h == null)
+                    continue;
                 try {
                     String n = h.getName();
-                    if (n != null && !n.isBlank()) homeByName.put(n.trim(), h);
-                } catch (Throwable ignored) {}
+                    if (n != null && !n.isBlank())
+                        homeByName.put(n.trim(), h);
+                } catch (Throwable ignored) {
+                }
             }
         }
 
@@ -523,7 +642,8 @@ public final class HomesMenu implements Listener {
 
             int bedSlot = slotForTeleport(layout, line, col, itemsThisLine);
             int actionSlot = slotForAction(layout, line, col, itemsThisLine);
-            if (!slotInInventory(bedSlot, inv.getSize()) || !slotInInventory(actionSlot, inv.getSize())) continue;
+            if (!slotInInventory(bedSlot, inv.getSize()) || !slotInInventory(actionSlot, inv.getSize()))
+                continue;
 
             String actualName = slotMap.get(homeNumber);
             boolean exists = (actualName != null && !actualName.isBlank());
@@ -596,9 +716,11 @@ public final class HomesMenu implements Listener {
             int nextSlot = clamp(holder.navNextSlot(), 0, inv.getSize() - 1);
             int closeSlot = clamp(holder.navCloseSlot(), 0, inv.getSize() - 1);
 
-            if (page > 0) inv.setItem(prevSlot, buildNoItalics(config.homesNavPrevItem(), navPh));
+            if (page > 0)
+                inv.setItem(prevSlot, buildNoItalics(config.homesNavPrevItem(), navPh));
             inv.setItem(pageSlot, buildNoItalics(config.homesNavPageItem(), navPh));
-            if (page < pages - 1) inv.setItem(nextSlot, buildNoItalics(config.homesNavNextItem(), navPh));
+            if (page < pages - 1)
+                inv.setItem(nextSlot, buildNoItalics(config.homesNavNextItem(), navPh));
             inv.setItem(closeSlot, buildNoItalics(config.homesNavCloseItem(), navPh));
         }
     }
@@ -613,13 +735,16 @@ public final class HomesMenu implements Listener {
 
     private Material readCreateHomeSignMaterial() {
         String matName = plugin.getConfig().getString("menus.homes.create_home_sign.material", "OAK_SIGN");
-        if (matName == null) return Material.OAK_SIGN;
+        if (matName == null)
+            return Material.OAK_SIGN;
 
         Material m = Material.matchMaterial(matName.trim());
-        if (m == null) return Material.OAK_SIGN;
+        if (m == null)
+            return Material.OAK_SIGN;
 
         // Ensure it's a sign item/block type
-        if (!m.name().endsWith("_SIGN")) return Material.OAK_SIGN;
+        if (!m.name().endsWith("_SIGN"))
+            return Material.OAK_SIGN;
 
         return m;
     }
@@ -642,15 +767,17 @@ public final class HomesMenu implements Listener {
         l3 = applyPlaceholders(l3, ph);
         l4 = applyPlaceholders(l4, ph);
 
-        return new String[]{l1, l2, l3, l4};
+        return new String[] { l1, l2, l3, l4 };
     }
 
     private String applyPlaceholders(String s, Map<String, String> ph) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         String out = s;
         if (ph != null) {
             for (var e : ph.entrySet()) {
-                if (e.getKey() == null) continue;
+                if (e.getKey() == null)
+                    continue;
                 out = out.replace(e.getKey(), e.getValue() == null ? "" : e.getValue());
             }
         }
@@ -662,25 +789,27 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private void openHomeNameSign(Player p, int returnPage, int homeNumber) {
-        if (p == null || !p.isOnline()) return;
+        if (p == null || !p.isOnline())
+            return;
 
         // If disabled in config, fallback to numeric name
         if (!createHomeSignEnabled()) {
-            doSetHomeApiFirst(p, String.valueOf(homeNumber)).whenComplete((ok, err) ->
-                    Sched.run(p, () -> open(p, Math.max(0, returnPage)))
-            );
+            doSetHomeApiFirst(p, String.valueOf(homeNumber))
+                    .whenComplete((ok, err) -> Sched.run(p, () -> open(p, Math.max(0, returnPage))));
             return;
         }
 
         // Always start from player's thread (Folia player scheduler)
         Sched.run(p, () -> {
-            if (!p.isOnline()) return;
+            if (!p.isOnline())
+                return;
 
             Location base = p.getLocation().clone();
             Location spot = findSignSpot(base);
 
             if (spot == null) {
-                p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't open name prompt here.")));
+                p.sendMessage(
+                        AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't open name prompt here.")));
                 return;
             }
 
@@ -696,18 +825,21 @@ public final class HomesMenu implements Listener {
                 try {
                     b.setType(signMat, false);
                 } catch (Throwable t) {
-                    Sched.run(p, () ->
-                            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't place sign.")))
-                    );
+                    Sched.run(p, () -> p.sendMessage(
+                            AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't place sign."))));
                     return;
                 }
 
                 try {
                     if (b.getState() instanceof Sign sign) {
                         setSignLinesBestEffort(sign, lines[0], lines[1], lines[2], lines[3]);
-                        try { sign.update(true, false); } catch (Throwable ignored) {}
+                        try {
+                            sign.update(true, false);
+                        } catch (Throwable ignored) {
+                        }
                     }
-                } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                }
 
                 // Store session after sign exists
                 SignSession session = new SignSession(
@@ -715,8 +847,7 @@ public final class HomesMenu implements Listener {
                         homeNumber,
                         spot.clone(),
                         oldType,
-                        oldData
-                );
+                        oldData);
                 signSessions.put(p.getUniqueId(), session);
 
                 // Timeout cleanup (if player ESC's the sign editor, no event fires)
@@ -725,7 +856,8 @@ public final class HomesMenu implements Listener {
 
                 // Open editor after tiny delay so client has sign text
                 Sched.later(p, 2L, () -> {
-                    if (!p.isOnline()) return;
+                    if (!p.isOnline())
+                        return;
 
                     // Push preview to THIS player (prevents blank editor race)
                     sendSignPreviewToPlayerBestEffort(p, session.signLoc, lines);
@@ -745,13 +877,15 @@ public final class HomesMenu implements Listener {
     }
 
     private Location findSignSpot(Location playerLoc) {
-        if (playerLoc == null || playerLoc.getWorld() == null) return null;
+        if (playerLoc == null || playerLoc.getWorld() == null)
+            return null;
 
         // try y+2..y+5 above player, same x/z
         for (int dy = 2; dy <= 5; dy++) {
             Location loc = playerLoc.clone().add(0, dy, 0);
             Block b = loc.getBlock();
-            if (b.getType().isAir()) return b.getLocation();
+            if (b.getType().isAir())
+                return b.getLocation();
         }
 
         // try a small ring around (in case above is blocked)
@@ -760,7 +894,8 @@ public final class HomesMenu implements Listener {
                 for (int dz = -2; dz <= 2; dz++) {
                     Location loc = playerLoc.clone().add(dx, dy, dz);
                     Block b = loc.getBlock();
-                    if (b.getType().isAir()) return b.getLocation();
+                    if (b.getType().isAir())
+                        return b.getLocation();
                 }
             }
         }
@@ -769,14 +904,18 @@ public final class HomesMenu implements Listener {
     }
 
     private void cleanupSignSession(UUID playerId, boolean restoreBlock) {
-        if (playerId == null) return;
+        if (playerId == null)
+            return;
         SignSession session = signSessions.remove(playerId);
-        if (session == null) return;
+        if (session == null)
+            return;
 
-        if (!restoreBlock) return;
+        if (!restoreBlock)
+            return;
 
         Location loc = session.signLoc;
-        if (loc == null || loc.getWorld() == null) return;
+        if (loc == null || loc.getWorld() == null)
+            return;
 
         // Region-safe restore
         Sched.runAt(loc, () -> {
@@ -787,14 +926,18 @@ public final class HomesMenu implements Listener {
                     if (session.originalData != null) {
                         b.setBlockData(session.originalData, false);
                     }
-                } catch (Throwable ignored) {}
-            } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                }
+            } catch (Throwable ignored) {
+            }
         });
     }
 
-    // ✅ Writes to FRONT (mirrors BACK when possible) without unchecked Enum warnings
+    // ✅ Writes to FRONT (mirrors BACK when possible) without unchecked Enum
+    // warnings
     private void setSignLinesBestEffort(Sign sign, String l1, String l2, String l3, String l4) {
-        if (sign == null) return;
+        if (sign == null)
+            return;
 
         String[] raw = new String[] {
                 l1 == null ? "" : l1,
@@ -815,12 +958,15 @@ public final class HomesMenu implements Listener {
                 for (Object c : constants) {
                     if (c instanceof Enum<?> en) {
                         String n = en.name();
-                        if ("FRONT".equals(n)) front = c;
-                        else if ("BACK".equals(n)) back = c;
+                        if ("FRONT".equals(n))
+                            front = c;
+                        else if ("BACK".equals(n))
+                            back = c;
                     }
                 }
             }
-            if (front == null) throw new IllegalStateException("Side.FRONT not found");
+            if (front == null)
+                throw new IllegalStateException("Side.FRONT not found");
 
             Method getSide = sign.getClass().getMethod("getSide", sideClass);
             Object frontSide = getSide.invoke(sign, front);
@@ -834,7 +980,10 @@ public final class HomesMenu implements Listener {
 
                 lineMethod.invoke(frontSide, i, c);
                 if (backSide != null) {
-                    try { lineMethod.invoke(backSide, i, c); } catch (Throwable ignored) {}
+                    try {
+                        lineMethod.invoke(backSide, i, c);
+                    } catch (Throwable ignored) {
+                    }
                 }
             }
             return;
@@ -850,12 +999,15 @@ public final class HomesMenu implements Listener {
             setLine.invoke(sign, 1, stripLegacyColor(raw[1]));
             setLine.invoke(sign, 2, stripLegacyColor(raw[2]));
             setLine.invoke(sign, 3, stripLegacyColor(raw[3]));
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
     }
 
-    // ✅ Sends sign text directly to the player (best-effort) to prevent blank editor
+    // ✅ Sends sign text directly to the player (best-effort) to prevent blank
+    // editor
     private void sendSignPreviewToPlayerBestEffort(Player p, Location signLoc, String[] lines) {
-        if (p == null || signLoc == null || lines == null || lines.length < 4) return;
+        if (p == null || signLoc == null || lines == null || lines.length < 4)
+            return;
 
         try {
             Method m = p.getClass().getMethod("sendSignChange", Location.class, String[].class);
@@ -867,7 +1019,8 @@ public final class HomesMenu implements Listener {
             };
             m.invoke(p, signLoc, (Object) plain);
             return;
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         try {
             Method m = p.getClass().getMethod("sendSignChange", Location.class, Component[].class);
@@ -878,7 +1031,8 @@ public final class HomesMenu implements Listener {
                     AMP.deserialize(stripLegacyColor(lines[3])).decoration(TextDecoration.ITALIC, false),
             };
             m.invoke(p, signLoc, (Object) comps);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
     }
 
     private void openSignEditorBestEffort(Player p, Sign sign) {
@@ -886,16 +1040,19 @@ public final class HomesMenu implements Listener {
             Method m = p.getClass().getMethod("openSign", Sign.class);
             m.invoke(p, sign);
             return;
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         try {
             Method m = p.getClass().getMethod("openSign", Sign.class, boolean.class);
             m.invoke(p, sign, true);
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
     }
 
     private String stripLegacyColor(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replaceAll("(?i)§[0-9A-FK-OR]", "").replaceAll("(?i)&[0-9A-FK-OR]", "");
     }
 
@@ -905,28 +1062,35 @@ public final class HomesMenu implements Listener {
         s = stripLegacyColor(s).trim();
         s = s.replaceAll("\\s+", "_").trim();
         s = s.replaceAll("[^A-Za-z0-9_\\-]", "");
-        if (s.length() > 32) s = s.substring(0, 32);
+        if (s.length() > 32)
+            s = s.substring(0, 32);
 
-        if (s.isBlank()) s = String.valueOf(fallbackHomeNumber);
+        if (s.isBlank())
+            s = String.valueOf(fallbackHomeNumber);
         return s;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSignChange(SignChangeEvent e) {
         Player p = e.getPlayer();
-        if (p == null) return;
+        if (p == null)
+            return;
 
         SignSession session = signSessions.get(p.getUniqueId());
-        if (session == null) return;
+        if (session == null)
+            return;
 
         // Make sure it's OUR temporary sign
         try {
             Location loc = e.getBlock().getLocation();
-            if (loc.getWorld() == null || session.signLoc.getWorld() == null) return;
-            if (!loc.getWorld().equals(session.signLoc.getWorld())) return;
+            if (loc.getWorld() == null || session.signLoc.getWorld() == null)
+                return;
+            if (!loc.getWorld().equals(session.signLoc.getWorld()))
+                return;
             if (loc.getBlockX() != session.signLoc.getBlockX()
                     || loc.getBlockY() != session.signLoc.getBlockY()
-                    || loc.getBlockZ() != session.signLoc.getBlockZ()) return;
+                    || loc.getBlockZ() != session.signLoc.getBlockZ())
+                return;
         } catch (Throwable t) {
             return;
         }
@@ -949,9 +1113,7 @@ public final class HomesMenu implements Listener {
 
         cleanupSignSession(p.getUniqueId(), true);
 
-        doSetHomeApiFirst(p, homeName).whenComplete((ok, err) ->
-                Sched.run(p, () -> open(p, returnPage))
-        );
+        doSetHomeApiFirst(p, homeName).whenComplete((ok, err) -> Sched.run(p, () -> open(p, returnPage)));
     }
 
     private String safeSignLine(SignChangeEvent e, int idx) {
@@ -961,20 +1123,24 @@ public final class HomesMenu implements Listener {
             if (out instanceof Component c) {
                 return AMP.serialize(c);
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
         try {
             Method m2 = e.getClass().getMethod("getLine", int.class);
             Object out2 = m2.invoke(e, idx);
-            if (out2 instanceof String s) return s;
-        } catch (Throwable ignored) {}
+            if (out2 instanceof String s)
+                return s;
+        } catch (Throwable ignored) {
+        }
 
         return "";
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        if (e == null || e.getPlayer() == null) return;
+        if (e == null || e.getPlayer() == null)
+            return;
         cleanupSignSession(e.getPlayer().getUniqueId(), true);
         endAction(e.getPlayer().getUniqueId());
     }
@@ -984,29 +1150,41 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private String resolveHomeWorldName(Home h) {
-        if (h == null) return "";
+        if (h == null)
+            return "";
 
         Object worldObj = callNoArg(h, "getWorld");
-        if (worldObj == null) worldObj = callNoArg(h, "world");
-        if (worldObj == null) return "";
+        if (worldObj == null)
+            worldObj = callNoArg(h, "world");
+        if (worldObj == null)
+            return "";
 
         Object name = callNoArg(worldObj, "getName");
-        if (name == null) name = callNoArg(worldObj, "name");
-        if (name instanceof String s) return s;
+        if (name == null)
+            name = callNoArg(worldObj, "name");
+        if (name instanceof String s)
+            return s;
         return "";
     }
 
     private String resolveHomeServerId(Home h) {
-        if (h == null) return "";
+        if (h == null)
+            return "";
 
         Object server = callNoArg(h, "getServer");
-        if (server == null) server = callNoArg(h, "server");
-        if (server == null) server = callNoArg(h, "getServerName");
-        if (server == null) server = callNoArg(h, "getServerId");
-        if (server == null) server = callNoArg(h, "getServerID");
-        if (server == null) server = callNoArg(h, "getServerID");
+        if (server == null)
+            server = callNoArg(h, "server");
+        if (server == null)
+            server = callNoArg(h, "getServerName");
+        if (server == null)
+            server = callNoArg(h, "getServerId");
+        if (server == null)
+            server = callNoArg(h, "getServerID");
+        if (server == null)
+            server = callNoArg(h, "getServerID");
 
-        if (server instanceof String s) return s;
+        if (server instanceof String s)
+            return s;
         return "";
     }
 
@@ -1029,41 +1207,52 @@ public final class HomesMenu implements Listener {
                         default -> bw.getEnvironment().name();
                     };
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+            }
         }
 
         String lower = wn.toLowerCase(Locale.ROOT);
-        if (lower.contains("nether")) return "Nether";
-        if (lower.contains("the_end") || lower.endsWith("_end") || lower.contains(" end")) return "The End";
-        if (!wn.isBlank()) return "Overworld";
+        if (lower.contains("nether"))
+            return "Nether";
+        if (lower.contains("the_end") || lower.endsWith("_end") || lower.contains(" end"))
+            return "The End";
+        if (!wn.isBlank())
+            return "Overworld";
 
         return "";
     }
 
     private String resolveHomeCoordInt(Home h, String getterName) {
-        if (h == null || getterName == null) return "";
+        if (h == null || getterName == null)
+            return "";
 
         Object v = callNoArg(h, getterName);
 
         if (v == null) {
             Object pos = callNoArg(h, "getPosition");
-            if (pos == null) pos = callNoArg(h, "position");
-            if (pos != null) v = callNoArg(pos, getterName);
+            if (pos == null)
+                pos = callNoArg(h, "position");
+            if (pos != null)
+                v = callNoArg(pos, getterName);
         }
 
-        if (v instanceof Number n) return String.valueOf(n.intValue());
-        if (v instanceof String s) return s.trim();
+        if (v instanceof Number n)
+            return String.valueOf(n.intValue());
+        if (v instanceof String s)
+            return s.trim();
 
         return "";
     }
 
     private boolean equalsIgnoreCaseTrim(String a, String b) {
-        if (a == null || b == null) return false;
+        if (a == null || b == null)
+            return false;
         return a.trim().equalsIgnoreCase(b.trim());
     }
 
     private Object callNoArg(Object target, String methodName) {
-        if (target == null || methodName == null) return null;
+        if (target == null || methodName == null)
+            return null;
         try {
             Method m = target.getClass().getMethod(methodName);
             m.setAccessible(true);
@@ -1082,7 +1271,8 @@ public final class HomesMenu implements Listener {
     }
 
     private void openDeleteConfirm(Player p, int returnPage, int homeNumber, String actualHomeName) {
-        if (p == null || !p.isOnline()) return;
+        if (p == null || !p.isOnline())
+            return;
 
         final String basePath = "menus.homes.delete_confirm";
         final String title = plugin.getConfig().getString(basePath + ".title", "&7Confirm Delete");
@@ -1091,26 +1281,22 @@ public final class HomesMenu implements Listener {
 
         HHMConfig.MenuItemTemplate fillerTpl = HHMConfig.MenuItemTemplate.fromSection(
                 plugin.getConfig().getConfigurationSection(basePath + ".filler"),
-                new HHMConfig.MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", List.of(), false, 0)
-        );
+                new HHMConfig.MenuItemTemplate(Material.GRAY_STAINED_GLASS_PANE, " ", List.of(), false, 0));
 
         HHMConfig.MenuItemTemplate cancelTpl = HHMConfig.MenuItemTemplate.fromSection(
                 plugin.getConfig().getConfigurationSection(basePath + ".items.cancel"),
                 new HHMConfig.MenuItemTemplate(Material.RED_STAINED_GLASS_PANE, "&cCANCEL",
-                        List.of("&7Click to cancel!"), false, 0)
-        );
+                        List.of("&7Click to cancel!"), false, 0));
 
         HHMConfig.MenuItemTemplate homeTpl = HHMConfig.MenuItemTemplate.fromSection(
                 plugin.getConfig().getConfigurationSection(basePath + ".items.home"),
                 new HHMConfig.MenuItemTemplate(Material.LIGHT_BLUE_DYE, "&bHOME %home_name%",
-                        List.of(), false, 0)
-        );
+                        List.of(), false, 0));
 
         HHMConfig.MenuItemTemplate confirmTpl = HHMConfig.MenuItemTemplate.fromSection(
                 plugin.getConfig().getConfigurationSection(basePath + ".items.confirm"),
                 new HHMConfig.MenuItemTemplate(Material.LIME_STAINED_GLASS_PANE, "&aCONFIRM",
-                        List.of("&7Click to delete"), false, 0)
-        );
+                        List.of("&7Click to delete"), false, 0));
 
         int invSize = rows * 9;
 
@@ -1127,14 +1313,14 @@ public final class HomesMenu implements Listener {
                 useFiller,
                 cancelSlot,
                 homeSlot,
-                confirmSlot
-        );
+                confirmSlot);
 
         Inventory inv = Bukkit.createInventory(holder, invSize, AMP.deserialize(title));
 
         if (useFiller) {
             ItemStack filler = buildNoItalics(fillerTpl, Map.of());
-            for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, filler);
+            for (int i = 0; i < inv.getSize(); i++)
+                inv.setItem(i, filler);
         }
 
         Map<String, String> ph = new HashMap<>();
@@ -1156,7 +1342,8 @@ public final class HomesMenu implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (!(e.getWhoClicked() instanceof Player p))
+            return;
 
         Inventory top = e.getView().getTopInventory();
         InventoryHolder rawHolder = top.getHolder();
@@ -1168,9 +1355,11 @@ public final class HomesMenu implements Listener {
             e.setCancelled(true);
 
             int slot = e.getRawSlot();
-            if (slot < 0 || slot >= top.getSize()) return;
+            if (slot < 0 || slot >= top.getSize())
+                return;
 
-            if (!beginAction(p.getUniqueId())) return;
+            if (!beginAction(p.getUniqueId()))
+                return;
 
             // placeholders for delete confirm actions
             Map<String, String> ph = new HashMap<>();
@@ -1183,8 +1372,7 @@ public final class HomesMenu implements Listener {
                     runClickCommandsFromPaths(
                             p, ph,
                             "menus.homes.delete_confirm.items.cancel.click",
-                            "menus.homes.delete_confirm.items.cancel"
-                    );
+                            "menus.homes.delete_confirm.items.cancel");
 
                     open(p, dch.returnPage());
                 } finally {
@@ -1197,25 +1385,23 @@ public final class HomesMenu implements Listener {
                 try {
                     top.setItem(slot, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
                     p.updateInventory();
-                } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                }
 
                 final String deleteName = dch.actualHomeName();
 
                 runClickCommandsFromPaths(
                         p, ph,
                         "menus.homes.delete_confirm.items.confirm.click",
-                        "menus.homes.delete_confirm.items.confirm"
-                );
+                        "menus.homes.delete_confirm.items.confirm");
 
-                doDeleteHomeApiFirst(p, deleteName).whenComplete((ok, err) ->
-                        Sched.run(p, () -> {
-                            try {
-                                open(p, dch.returnPage());
-                            } finally {
-                                endAction(p.getUniqueId());
-                            }
-                        })
-                );
+                doDeleteHomeApiFirst(p, deleteName).whenComplete((ok, err) -> Sched.run(p, () -> {
+                    try {
+                        open(p, dch.returnPage());
+                    } finally {
+                        endAction(p.getUniqueId());
+                    }
+                }));
                 return;
             }
 
@@ -1226,12 +1412,14 @@ public final class HomesMenu implements Listener {
         // -------------------------
         // Homes menu clicks
         // -------------------------
-        if (!(rawHolder instanceof HomesHolder holder)) return;
+        if (!(rawHolder instanceof HomesHolder holder))
+            return;
 
         e.setCancelled(true);
 
         int slot = e.getRawSlot();
-        if (slot < 0 || slot >= top.getSize()) return;
+        if (slot < 0 || slot >= top.getSize())
+            return;
 
         int maxHomesNow = Math.max(1, holder.maxHomes());
         int pagesNow = Math.max(1, (int) Math.ceil(maxHomesNow / (double) holder.perPage()));
@@ -1249,11 +1437,12 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, navPh,
                         "menus.homes.navigation.close_item.click",
-                        "menus.homes.navigation.close_item"
-                );
+                        "menus.homes.navigation.close_item");
 
-                boolean close = plugin.getConfig().getBoolean("menus.homes.navigation.close_item.click.close_menu", true);
-                if (close) p.closeInventory();
+                boolean close = plugin.getConfig().getBoolean("menus.homes.navigation.close_item.click.close_menu",
+                        true);
+                if (close)
+                    p.closeInventory();
                 return;
             }
 
@@ -1261,8 +1450,7 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, navPh,
                         "menus.homes.navigation.prev_item.click",
-                        "menus.homes.navigation.prev_item"
-                );
+                        "menus.homes.navigation.prev_item");
 
                 open(p, Math.max(0, holder.page() - 1));
                 return;
@@ -1272,8 +1460,7 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, navPh,
                         "menus.homes.navigation.next_item.click",
-                        "menus.homes.navigation.next_item"
-                );
+                        "menus.homes.navigation.next_item");
 
                 open(p, holder.page() + 1);
                 return;
@@ -1283,8 +1470,7 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, navPh,
                         "menus.homes.navigation.page_item.click",
-                        "menus.homes.navigation.page_item"
-                );
+                        "menus.homes.navigation.page_item");
                 return;
             }
         }
@@ -1296,16 +1482,19 @@ public final class HomesMenu implements Listener {
         int countInPage = Math.max(0, endHome - startHome + 1);
 
         HomeSlotRef ref = resolveHomeSlot(l, slot, countInPage);
-        if (ref == null) return;
+        if (ref == null)
+            return;
 
         int homeNumber = holder.page() * holder.perPage() + ref.indexInPage + 1;
-        if (homeNumber < 1 || homeNumber > holder.maxHomes()) return;
+        if (homeNumber < 1 || homeNumber > holder.maxHomes())
+            return;
 
         String actualName = holder.slotToActualHomeName().get(homeNumber);
         boolean exists = (actualName != null && !actualName.isBlank());
 
         ItemStack clicked = top.getItem(slot);
-        if (clicked == null || clicked.getType() == Material.AIR) return;
+        if (clicked == null || clicked.getType() == Material.AIR)
+            return;
 
         // Build action placeholders
         Map<String, String> ph = new HashMap<>();
@@ -1320,24 +1509,30 @@ public final class HomesMenu implements Listener {
 
         if (ref.kind == HomeSlotKind.TELEPORT) {
             Material expectedSavedBed = safeMaterial(config.homesTeleportItem().material(), Material.BLUE_BED);
-            if (!exists) return;
-            if (clicked.getType() != expectedSavedBed) return;
+            if (!exists)
+                return;
+            if (clicked.getType() != expectedSavedBed)
+                return;
 
             runClickCommandsFromPaths(
                     p, ph,
                     "menus.homes.home_items.teleport.click",
-                    "menus.homes.home_items.teleport"
-            );
+                    "menus.homes.home_items.teleport");
 
-            try { Bukkit.dispatchCommand(p, "huskhomes:home " + actualName); } catch (Throwable ignored) {}
+            try {
+                Bukkit.dispatchCommand(p, "huskhomes:home " + actualName);
+            } catch (Throwable ignored) {
+            }
 
             boolean close = plugin.getConfig().getBoolean("menus.homes.home_items.teleport.click.close_menu", true);
-            if (close) p.closeInventory();
+            if (close)
+                p.closeInventory();
             return;
         }
 
         if (ref.kind == HomeSlotKind.ACTION) {
-            if (!beginAction(p.getUniqueId())) return;
+            if (!beginAction(p.getUniqueId()))
+                return;
 
             Material createMat = safeMaterial(config.homesEmptyActionItem().material(), Material.GRAY_DYE);
             Material deleteMat = safeMaterial(config.homesDeleteActionItem().material(), Material.LIGHT_BLUE_DYE);
@@ -1350,7 +1545,8 @@ public final class HomesMenu implements Listener {
             try {
                 top.setItem(slot, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
                 p.updateInventory();
-            } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+            }
 
             if (clicked.getType() == createMat) {
                 int returnPage = holder.page();
@@ -1358,11 +1554,12 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, ph,
                         "menus.homes.home_items.empty_action.click",
-                        "menus.homes.home_items.empty_action"
-                );
+                        "menus.homes.home_items.empty_action");
 
-                boolean close = plugin.getConfig().getBoolean("menus.homes.home_items.empty_action.click.close_menu", true);
-                if (close) p.closeInventory();
+                boolean close = plugin.getConfig().getBoolean("menus.homes.home_items.empty_action.click.close_menu",
+                        true);
+                if (close)
+                    p.closeInventory();
 
                 // keep on correct thread
                 Sched.run(p, () -> {
@@ -1384,22 +1581,25 @@ public final class HomesMenu implements Listener {
                 runClickCommandsFromPaths(
                         p, ph,
                         "menus.homes.home_items.delete_action.click",
-                        "menus.homes.home_items.delete_action"
-                );
+                        "menus.homes.home_items.delete_action");
 
                 if (deleteConfirmEnabled()) {
-                    try { openDeleteConfirm(p, holder.page(), homeNumber, actualName); }
-                    finally { endAction(p.getUniqueId()); }
+                    try {
+                        openDeleteConfirm(p, holder.page(), homeNumber, actualName);
+                    } finally {
+                        endAction(p.getUniqueId());
+                    }
                     return;
                 }
 
                 final String deleteName = actualName;
-                doDeleteHomeApiFirst(p, deleteName).whenComplete((ok, err) ->
-                        Sched.run(p, () -> {
-                            try { refreshIfStillOpen(p); }
-                            finally { endAction(p.getUniqueId()); }
-                        })
-                );
+                doDeleteHomeApiFirst(p, deleteName).whenComplete((ok, err) -> Sched.run(p, () -> {
+                    try {
+                        refreshIfStillOpen(p);
+                    } finally {
+                        endAction(p.getUniqueId());
+                    }
+                }));
             }
         }
     }
@@ -1417,8 +1617,10 @@ public final class HomesMenu implements Listener {
         Inventory top = e.getView().getTopInventory();
         InventoryHolder h = top.getHolder();
 
-        if (h instanceof HomesHolder hh) openMenus.remove(hh.owner());
-        if (h instanceof DeleteConfirmHolder dh) openMenus.remove(dh.owner());
+        if (h instanceof HomesHolder hh)
+            openMenus.remove(hh.owner());
+        if (h instanceof DeleteConfirmHolder dh)
+            openMenus.remove(dh.owner());
 
         if (e.getPlayer() instanceof Player p) {
             endAction(p.getUniqueId());
@@ -1430,20 +1632,24 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private boolean beginAction(UUID uuid) {
-        if (uuid == null) return false;
+        if (uuid == null)
+            return false;
 
         long now = System.currentTimeMillis();
         Long last = lastActionMs.get(uuid);
-        if (last != null && (now - last) < clickCooldownMs) return false;
+        if (last != null && (now - last) < clickCooldownMs)
+            return false;
 
-        if (!inFlightActions.add(uuid)) return false;
+        if (!inFlightActions.add(uuid))
+            return false;
 
         lastActionMs.put(uuid, now);
         return true;
     }
 
     private void endAction(UUID uuid) {
-        if (uuid == null) return;
+        if (uuid == null)
+            return;
         inFlightActions.remove(uuid);
     }
 
@@ -1452,10 +1658,12 @@ public final class HomesMenu implements Listener {
     // ---------------------------------------------------------------------
 
     private void refreshIfStillOpen(Player p) {
-        if (p == null || !p.isOnline()) return;
+        if (p == null || !p.isOnline())
+            return;
 
         Inventory top = p.getOpenInventory().getTopInventory();
-        if (!(top.getHolder() instanceof HomesHolder holder)) return;
+        if (!(top.getHolder() instanceof HomesHolder holder))
+            return;
 
         final int maxHomes = getMaxHomes(p);
 
@@ -1468,17 +1676,19 @@ public final class HomesMenu implements Listener {
 
         final OnlineUser user = api.adaptUser(p);
 
-        api.getUserHomes(user).thenAccept(homeList ->
-                Sched.run(p, () -> {
-                    if (!p.isOnline()) return;
+        api.getUserHomes(user).thenAccept(homeList -> Sched.run(p, () -> {
+            if (!p.isOnline())
+                return;
 
-                    int pages = Math.max(1, (int) Math.ceil(maxHomes / (double) holder.perPage()));
-                    int page = Math.min(Math.max(0, holder.page()), pages - 1);
+            int pages = Math.max(1, (int) Math.ceil(maxHomes / (double) holder.perPage()));
+            int page = Math.min(Math.max(0, holder.page()), pages - 1);
 
-                    renderIntoInventory(top, holder, page, pages, maxHomes, homeList == null ? List.of() : homeList);
-                    try { p.updateInventory(); } catch (Throwable ignored) {}
-                })
-        );
+            renderIntoInventory(top, holder, page, pages, maxHomes, homeList == null ? List.of() : homeList);
+            try {
+                p.updateInventory();
+            } catch (Throwable ignored) {
+            }
+        }));
     }
 
     // ---------------------------------------------------------------------
@@ -1494,11 +1704,13 @@ public final class HomesMenu implements Listener {
             try {
                 Method adaptPos = api.getClass().getMethod("adaptPosition", org.bukkit.Location.class);
                 pos = adaptPos.invoke(api, p.getLocation());
-            } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+            }
 
             if (pos != null) {
                 for (Method m : api.getClass().getMethods()) {
-                    if (!m.getName().equalsIgnoreCase("setHome")) continue;
+                    if (!m.getName().equalsIgnoreCase("setHome"))
+                        continue;
                     Class<?>[] pt = m.getParameterTypes();
                     if (pt.length == 3 && pt[1] == String.class && pt[2].isInstance(pos)) {
                         Object out = m.invoke(api, user, homeName, pos);
@@ -1511,9 +1723,13 @@ public final class HomesMenu implements Listener {
                     }
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
-        try { Bukkit.dispatchCommand(p, "huskhomes:sethome " + homeName); } catch (Throwable ignored) {}
+        try {
+            Bukkit.dispatchCommand(p, "huskhomes:sethome " + homeName);
+        } catch (Throwable ignored) {
+        }
         return completeAfterTicks(12L);
     }
 
@@ -1523,7 +1739,8 @@ public final class HomesMenu implements Listener {
             OnlineUser user = api.adaptUser(p);
 
             for (Method m : api.getClass().getMethods()) {
-                if (!m.getName().equalsIgnoreCase("deleteHome") && !m.getName().equalsIgnoreCase("delHome")) continue;
+                if (!m.getName().equalsIgnoreCase("deleteHome") && !m.getName().equalsIgnoreCase("delHome"))
+                    continue;
                 Class<?>[] pt = m.getParameterTypes();
                 if (pt.length == 2 && pt[1] == String.class) {
                     Object out = m.invoke(api, user, homeName);
@@ -1535,9 +1752,13 @@ public final class HomesMenu implements Listener {
                     return CompletableFuture.completedFuture(true);
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable ignored) {
+        }
 
-        try { Bukkit.dispatchCommand(p, "huskhomes:delhome " + homeName); } catch (Throwable ignored) {}
+        try {
+            Bukkit.dispatchCommand(p, "huskhomes:delhome " + homeName);
+        } catch (Throwable ignored) {
+        }
         return completeAfterTicks(12L);
     }
 
@@ -1551,7 +1772,9 @@ public final class HomesMenu implements Listener {
     // Slot resolve helpers
     // ---------------------------------------------------------------------
 
-    private enum HomeSlotKind { TELEPORT, ACTION }
+    private enum HomeSlotKind {
+        TELEPORT, ACTION
+    }
 
     private static final class HomeSlotRef {
         final int indexInPage;
@@ -1573,10 +1796,12 @@ public final class HomesMenu implements Listener {
             int itemsThisLine = Math.min(cols, Math.max(0, countInPage - (line * cols)));
 
             int bedSlot = slotForTeleport(l, line, col, itemsThisLine);
-            if (bedSlot == clickedSlot) return new HomeSlotRef(idx, HomeSlotKind.TELEPORT);
+            if (bedSlot == clickedSlot)
+                return new HomeSlotRef(idx, HomeSlotKind.TELEPORT);
 
             int actionSlot = slotForAction(l, line, col, itemsThisLine);
-            if (actionSlot == clickedSlot) return new HomeSlotRef(idx, HomeSlotKind.ACTION);
+            if (actionSlot == clickedSlot)
+                return new HomeSlotRef(idx, HomeSlotKind.ACTION);
         }
 
         return null;
@@ -1592,35 +1817,45 @@ public final class HomesMenu implements Listener {
 
     private Map<Integer, String> buildSlotToActualHomeNameMap(List<Home> homes, int maxHomes) {
         Map<Integer, String> out = new HashMap<>();
-        if (homes == null || homes.isEmpty()) return out;
+        if (homes == null || homes.isEmpty())
+            return out;
 
         List<String> names = new ArrayList<>();
         for (Home h : homes) {
-            if (h == null) continue;
+            if (h == null)
+                continue;
             String n = h.getName();
-            if (n == null) continue;
+            if (n == null)
+                continue;
             n = n.trim();
-            if (!n.isBlank()) names.add(n);
+            if (!n.isBlank())
+                names.add(n);
         }
 
         Set<String> usedNames = new HashSet<>();
 
         for (String n : names) {
             Integer idx = parseHomeIndex(n);
-            if (idx == null) continue;
-            if (idx < 1 || idx > maxHomes) continue;
+            if (idx == null)
+                continue;
+            if (idx < 1 || idx > maxHomes)
+                continue;
             out.putIfAbsent(idx, n);
             usedNames.add(n);
         }
 
         List<String> leftovers = new ArrayList<>();
-        for (String n : names) if (!usedNames.contains(n)) leftovers.add(n);
+        for (String n : names)
+            if (!usedNames.contains(n))
+                leftovers.add(n);
         leftovers.sort(String.CASE_INSENSITIVE_ORDER);
 
         int slot = 1;
         for (String n : leftovers) {
-            while (slot <= maxHomes && out.containsKey(slot)) slot++;
-            if (slot > maxHomes) break;
+            while (slot <= maxHomes && out.containsKey(slot))
+                slot++;
+            if (slot > maxHomes)
+                break;
             out.put(slot, n);
             slot++;
         }
@@ -1629,9 +1864,11 @@ public final class HomesMenu implements Listener {
     }
 
     private Integer parseHomeIndex(String name) {
-        if (name == null) return null;
+        if (name == null)
+            return null;
         Matcher m = HOME_INDEX_PATTERN.matcher(name);
-        if (!m.matches()) return null;
+        if (!m.matches())
+            return null;
         try {
             int n = Integer.parseInt(m.group(1));
             return n > 0 ? n : null;
@@ -1648,12 +1885,15 @@ public final class HomesMenu implements Listener {
             int bedSlot = slotForTeleport(l, line, 0, l.columns);
             int actionSlot = slotForAction(l, line, 0, l.columns);
 
-            if (!slotInInventory(bedSlot, invRows * 9) || !slotInInventory(actionSlot, invRows * 9)) break;
+            if (!slotInInventory(bedSlot, invRows * 9) || !slotInInventory(actionSlot, invRows * 9))
+                break;
 
             int bedBaseCol = l.teleportStartSlot % 9;
             int actionBaseCol = l.actionStartSlot % 9;
-            if (bedBaseCol + (l.columns - 1) > 8) break;
-            if (actionBaseCol + (l.columns - 1) > 8) break;
+            if (bedBaseCol + (l.columns - 1) > 8)
+                break;
+            if (actionBaseCol + (l.columns - 1) > 8)
+                break;
 
             lines++;
         }
@@ -1713,7 +1953,8 @@ public final class HomesMenu implements Listener {
     private int readHuskHomesMaxHomesFromConfig() {
         try {
             File file = new File(Bukkit.getPluginsFolder(), "HuskHomes/config.yml");
-            if (!file.exists()) return 10;
+            if (!file.exists())
+                return 10;
 
             YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
             int v = yml.getInt("general.max_homes", 10);
@@ -1726,7 +1967,8 @@ public final class HomesMenu implements Listener {
     private boolean readStackPermissionLimitsFromConfig() {
         try {
             File file = new File(Bukkit.getPluginsFolder(), "HuskHomes/config.yml");
-            if (!file.exists()) return true;
+            if (!file.exists())
+                return true;
 
             YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
             return yml.getBoolean("general.stack_permission_limits", true);
@@ -1736,30 +1978,37 @@ public final class HomesMenu implements Listener {
     }
 
     private int readMaxHomesFromPermissions(Player p) {
-        if (p == null) return 0;
+        if (p == null)
+            return 0;
 
         boolean stack = readStackPermissionLimitsFromConfig();
         int total = 0;
         int best = 0;
         for (var info : p.getEffectivePermissions()) {
-            if (info == null || !info.getValue()) continue;
+            if (info == null || !info.getValue())
+                continue;
             String perm = info.getPermission();
-            if (perm == null) continue;
+            if (perm == null)
+                continue;
 
             String lower = perm.toLowerCase(Locale.ROOT);
-            if (!lower.startsWith("huskhomes.max_homes.")) continue;
+            if (!lower.startsWith("huskhomes.max_homes."))
+                continue;
 
             String tail = lower.substring("huskhomes.max_homes.".length());
-            if (tail.equals("*")) continue;
+            if (tail.equals("*"))
+                continue;
 
             try {
                 int n = Integer.parseInt(tail);
                 if (stack) {
                     total += n;
                 } else {
-                    if (n > best) best = n;
+                    if (n > best)
+                        best = n;
                 }
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+            }
         }
         return Math.max(0, stack ? total : best);
     }
