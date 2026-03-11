@@ -32,7 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class ConfirmRequestMenu implements Listener {
 
-    public enum RequestType { TPA, TPAHERE }
+    public enum RequestType {
+        TPA, TPAHERE
+    }
 
     private final HuskHomesMenus plugin;
     private final HHMConfig config;
@@ -74,7 +76,8 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     /**
-     * Converts legacy text (with & color codes) into a Component, and disables italics unless the
+     * Converts legacy text (with & color codes) into a Component, and disables
+     * italics unless the
      * config explicitly requests italics via &o / §o.
      */
     private Component legacyToComponentNoItalic(String legacy) {
@@ -88,10 +91,12 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     public void open(Player target, String senderName, RequestType type) {
-        if (!config.isEnabled("menus.confirm_request.enabled", true)) return;
+        if (!config.isEnabled("menus.confirm_request.enabled", true))
+            return;
 
         ConfigurationSection menu = config.section("menus.confirm_request");
-        if (menu == null) return;
+        if (menu == null)
+            return;
 
         int rows = Math.max(1, Math.min(6, menu.getInt("rows", 3)));
         String titleKey = (type == RequestType.TPA) ? "title_tpa" : "title_tpahere";
@@ -111,8 +116,10 @@ public final class ConfirmRequestMenu implements Listener {
             ConfigurationSection fill = menu.getConfigurationSection("filler");
             ItemStack filler = buildSimpleItem(fill,
                     Material.GRAY_STAINED_GLASS_PANE, " ", List.of(), false, 0,
-                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%", safe(region)));
-            for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, filler);
+                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%",
+                            safe(region)));
+            for (int i = 0; i < inv.getSize(); i++)
+                inv.setItem(i, filler);
         }
 
         // items
@@ -124,15 +131,19 @@ public final class ConfirmRequestMenu implements Listener {
 
         for (Map<?, ?> itemMap : items) {
             int slot = mapGetInt(itemMap, "slot", -1);
-            if (slot < 0 || slot >= inv.getSize()) continue;
+            if (slot < 0 || slot >= inv.getSize())
+                continue;
 
             String itemType = mapGetString(itemMap, "type", "ITEM");
 
-            if (containsRegionPlaceholder(itemMap)) regionSlots.add(slot);
-            if (containsDimensionPlaceholder(itemMap)) dimensionSlots.add(slot);
+            if (containsRegionPlaceholder(itemMap))
+                regionSlots.add(slot);
+            if (containsDimensionPlaceholder(itemMap))
+                dimensionSlots.add(slot);
 
             boolean requiresProxy = mapGetBool(itemMap, "requires_proxy", false);
-            if (requiresProxy && !config.proxyEnabled()) continue;
+            if (requiresProxy && !config.proxyEnabled())
+                continue;
 
             ItemStack built = switch (itemType.toUpperCase(Locale.ROOT)) {
                 case "PLAYER_HEAD" -> buildPlayerHead(itemMap, target, senderName, dimension, region);
@@ -142,7 +153,8 @@ public final class ConfirmRequestMenu implements Listener {
 
             inv.setItem(slot, built);
 
-            // If this is a sender head and sender is remote, refresh later if skin isn't ready yet
+            // If this is a sender head and sender is remote, refresh later if skin isn't
+            // ready yet
             if ("PLAYER_HEAD".equalsIgnoreCase(itemType) && config.proxyEnabled() && !senderLocal) {
                 String headOf = mapGetString(itemMap, "head_of", "SENDER").toUpperCase(Locale.ROOT);
                 if ("SENDER".equals(headOf) || "NAME".equals(headOf)) {
@@ -169,8 +181,10 @@ public final class ConfirmRequestMenu implements Listener {
             ItemStack item = buildSimpleItem(deny.getConfigurationSection("item"),
                     Material.RED_STAINED_GLASS_PANE, "&c&lCANCEL",
                     List.of("&7Click to cancel the teleport"), false, 0,
-                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%", safe(region)));
-            if (slot >= 0 && slot < inv.getSize()) inv.setItem(slot, item);
+                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%",
+                            safe(region)));
+            if (slot >= 0 && slot < inv.getSize())
+                inv.setItem(slot, item);
         }
 
         // accept
@@ -180,8 +194,10 @@ public final class ConfirmRequestMenu implements Listener {
             ItemStack item = buildSimpleItem(accept.getConfigurationSection("item"),
                     Material.LIME_STAINED_GLASS_PANE, "&a&lCONFIRM",
                     List.of("&7Click to accept %sender%'s request"), false, 0,
-                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%", safe(region)));
-            if (slot >= 0 && slot < inv.getSize()) inv.setItem(slot, item);
+                    Map.of("%sender%", safe(senderName), "%dimension_name%", safe(dimension), "%region%",
+                            safe(region)));
+            if (slot >= 0 && slot < inv.getSize())
+                inv.setItem(slot, item);
         }
 
         // store session before opening
@@ -191,14 +207,16 @@ public final class ConfirmRequestMenu implements Listener {
 
         // Region refresh
         if (config.proxyEnabled() && playerCache != null && !senderLocal && !regionSlots.isEmpty()) {
-            if ("Loading...".equalsIgnoreCase(region) || region == null || region.isBlank() || "Unknown".equalsIgnoreCase(region)) {
+            if ("Loading...".equalsIgnoreCase(region) || region == null || region.isBlank()
+                    || "Unknown".equalsIgnoreCase(region)) {
                 scheduleRegionRefresh(target, inv, senderName, regionSlots);
             }
         }
 
         // Dimension refresh
         if (config.proxyEnabled() && playerCache != null && !senderLocal && !dimensionSlots.isEmpty()) {
-            if ("Loading...".equalsIgnoreCase(dimension) || dimension == null || dimension.isBlank() || "Unknown".equalsIgnoreCase(dimension)) {
+            if ("Loading...".equalsIgnoreCase(dimension) || dimension == null || dimension.isBlank()
+                    || "Unknown".equalsIgnoreCase(dimension)) {
                 scheduleDimensionRefresh(target, inv, senderName, dimensionSlots);
             }
         }
@@ -211,29 +229,36 @@ public final class ConfirmRequestMenu implements Listener {
 
     private boolean containsRegionPlaceholder(Map<?, ?> itemMap) {
         String name = mapGetString(itemMap, "name", "");
-        if (name != null && name.contains("%region%")) return true;
+        if (name != null && name.contains("%region%"))
+            return true;
 
         Object loreObj = itemMap.get("lore");
         if (loreObj instanceof List<?> loreList) {
             for (Object o : loreList) {
-                if (o == null) continue;
-                if (o.toString().contains("%region%")) return true;
+                if (o == null)
+                    continue;
+                if (o.toString().contains("%region%"))
+                    return true;
             }
         }
         return false;
     }
 
     private boolean containsDimensionPlaceholder(Map<?, ?> itemMap) {
-        if (itemMap == null) return false;
+        if (itemMap == null)
+            return false;
 
         String name = mapGetString(itemMap, "name", "");
-        if (name != null && name.contains("%dimension_name%")) return true;
+        if (name != null && name.contains("%dimension_name%"))
+            return true;
 
         Object loreObj = itemMap.get("lore");
         if (loreObj instanceof List<?> loreList) {
             for (Object o : loreList) {
-                if (o == null) continue;
-                if (o.toString().contains("%dimension_name%")) return true;
+                if (o == null)
+                    continue;
+                if (o.toString().contains("%dimension_name%"))
+                    return true;
             }
         }
         return false;
@@ -244,7 +269,8 @@ public final class ConfirmRequestMenu implements Listener {
     // =========================================================
 
     private boolean stillViewing(Player viewer, Inventory inv) {
-        if (viewer == null || !viewer.isOnline()) return false;
+        if (viewer == null || !viewer.isOnline())
+            return false;
         try {
             return viewer.getOpenInventory() != null && viewer.getOpenInventory().getTopInventory() == inv;
         } catch (Throwable t) {
@@ -256,22 +282,30 @@ public final class ConfirmRequestMenu implements Listener {
         scheduleRegionRefresh0(viewer, inv, senderName, regionSlots, 0);
     }
 
-    private void scheduleRegionRefresh0(Player viewer, Inventory inv, String senderName, List<Integer> regionSlots, int tries) {
+    private void scheduleRegionRefresh0(Player viewer, Inventory inv, String senderName, List<Integer> regionSlots,
+            int tries) {
         Sched.later(viewer, 2L, () -> {
             int nextTries = tries + 1;
 
-            if (!stillViewing(viewer, inv)) return;
+            if (!stillViewing(viewer, inv))
+                return;
 
             String srv = playerCache.getServerForFresh(senderName);
             if (srv != null && !srv.isBlank()) {
                 updateRegionSlots(inv, regionSlots, srv.trim());
-                try { viewer.updateInventory(); } catch (Throwable ignored) {}
+                try {
+                    viewer.updateInventory();
+                } catch (Throwable ignored) {
+                }
                 return;
             }
 
             if (nextTries >= 20) {
                 updateRegionSlots(inv, regionSlots, "Offline");
-                try { viewer.updateInventory(); } catch (Throwable ignored) {}
+                try {
+                    viewer.updateInventory();
+                } catch (Throwable ignored) {
+                }
                 return;
             }
 
@@ -279,26 +313,36 @@ public final class ConfirmRequestMenu implements Listener {
         });
     }
 
-    private void scheduleDimensionRefresh(Player viewer, Inventory inv, String senderName, List<Integer> dimensionSlots) {
+    private void scheduleDimensionRefresh(Player viewer, Inventory inv, String senderName,
+            List<Integer> dimensionSlots) {
         scheduleDimensionRefresh0(viewer, inv, senderName, dimensionSlots, 0);
     }
 
-    private void scheduleDimensionRefresh0(Player viewer, Inventory inv, String senderName, List<Integer> dimensionSlots, int tries) {
+    private void scheduleDimensionRefresh0(Player viewer, Inventory inv, String senderName,
+            List<Integer> dimensionSlots, int tries) {
         Sched.later(viewer, 2L, () -> {
             int nextTries = tries + 1;
 
-            if (!stillViewing(viewer, inv)) return;
+            if (!stillViewing(viewer, inv))
+                return;
 
             String dim = playerCache.getOrRequestDimension(senderName, viewer.getName());
-            if (dim != null && !dim.isBlank() && !"Loading...".equalsIgnoreCase(dim) && !"Unknown".equalsIgnoreCase(dim)) {
+            if (dim != null && !dim.isBlank() && !"Loading...".equalsIgnoreCase(dim)
+                    && !"Unknown".equalsIgnoreCase(dim)) {
                 updateDimensionSlots(inv, dimensionSlots, dim);
-                try { viewer.updateInventory(); } catch (Throwable ignored) {}
+                try {
+                    viewer.updateInventory();
+                } catch (Throwable ignored) {
+                }
                 return;
             }
 
             if (nextTries >= 20) {
                 updateDimensionSlots(inv, dimensionSlots, "Unknown");
-                try { viewer.updateInventory(); } catch (Throwable ignored) {}
+                try {
+                    viewer.updateInventory();
+                } catch (Throwable ignored) {
+                }
                 return;
             }
 
@@ -310,32 +354,40 @@ public final class ConfirmRequestMenu implements Listener {
         scheduleHeadRefresh0(viewer, inv, senderName, headSlots, 0);
     }
 
-    private void scheduleHeadRefresh0(Player viewer, Inventory inv, String senderName, List<Integer> headSlots, int tries) {
+    private void scheduleHeadRefresh0(Player viewer, Inventory inv, String senderName, List<Integer> headSlots,
+            int tries) {
         Sched.later(viewer, 2L, () -> {
             int nextTries = tries + 1;
 
-            if (!stillViewing(viewer, inv)) return;
+            if (!stillViewing(viewer, inv))
+                return;
 
             PendingRequests.Skin skin = PendingRequests.getSkin(viewer.getUniqueId(), senderName);
             if (skin != null && skin.value() != null && !skin.value().isBlank()) {
                 for (Integer slot : headSlots) {
-                    if (slot == null) continue;
-                    if (slot < 0 || slot >= inv.getSize()) continue;
+                    if (slot == null)
+                        continue;
+                    if (slot < 0 || slot >= inv.getSize())
+                        continue;
 
                     ItemStack it = inv.getItem(slot);
-                    if (it == null || it.getType() != Material.PLAYER_HEAD) continue;
+                    if (it == null || it.getType() != Material.PLAYER_HEAD)
+                        continue;
 
                     ItemMeta im = it.getItemMeta();
-                    if (!(im instanceof SkullMeta)) continue;
+                    if (!(im instanceof SkullMeta))
+                        continue;
 
                     ItemStack clone = it.clone();
                     SkullMeta meta = (SkullMeta) clone.getItemMeta();
-                    if (meta == null) continue;
+                    if (meta == null)
+                        continue;
 
                     boolean ok = applyTexturesToSkull(meta, senderName, skin.value(), skin.signature());
                     if (config.debug()) {
-                        plugin.getLogger().info("applyTexturesToSkull(slot=" + slot + ", owner=" + senderName + ") ok=" + ok
-                                + " valueLen=" + skin.value().length());
+                        plugin.getLogger()
+                                .info("applyTexturesToSkull(slot=" + slot + ", owner=" + senderName + ") ok=" + ok
+                                        + " valueLen=" + skin.value().length());
                     }
 
                     if (ok) {
@@ -344,11 +396,15 @@ public final class ConfirmRequestMenu implements Listener {
                     }
                 }
 
-                try { viewer.updateInventory(); } catch (Throwable ignored) {}
+                try {
+                    viewer.updateInventory();
+                } catch (Throwable ignored) {
+                }
                 return;
             }
 
-            if (nextTries >= 20) return;
+            if (nextTries >= 20)
+                return;
 
             scheduleHeadRefresh0(viewer, inv, senderName, headSlots, nextTries);
         });
@@ -356,18 +412,23 @@ public final class ConfirmRequestMenu implements Listener {
 
     private void updateDimensionSlots(Inventory inv, List<Integer> slots, String dimensionValue) {
         for (Integer slot : slots) {
-            if (slot == null) continue;
-            if (slot < 0 || slot >= inv.getSize()) continue;
+            if (slot == null)
+                continue;
+            if (slot < 0 || slot >= inv.getSize())
+                continue;
 
             ItemStack current = inv.getItem(slot);
-            if (current == null) continue;
+            if (current == null)
+                continue;
 
             ItemMeta curMeta = current.getItemMeta();
-            if (curMeta == null) continue;
+            if (curMeta == null)
+                continue;
 
             ItemStack updatedStack = current.clone();
             ItemMeta meta = updatedStack.getItemMeta();
-            if (meta == null) continue;
+            if (meta == null)
+                continue;
 
             String safeDim = safe(dimensionValue);
 
@@ -429,8 +490,10 @@ public final class ConfirmRequestMenu implements Listener {
 
             String d = (dimensionValue == null) ? "" : dimensionValue.toLowerCase(Locale.ROOT);
 
-            if (d.contains("nether")) return materialOr(Material.NETHERRACK, n);
-            if (d.contains("end")) return materialOr(Material.END_STONE, e);
+            if (d.contains("nether"))
+                return materialOr(Material.NETHERRACK, n);
+            if (d.contains("end"))
+                return materialOr(Material.END_STONE, e);
             return materialOr(Material.GRASS_BLOCK, o);
         } catch (Throwable ignored) {
             return null;
@@ -441,14 +504,18 @@ public final class ConfirmRequestMenu implements Listener {
         String safeRegion = safe(regionValue);
 
         for (Integer slot : slots) {
-            if (slot == null) continue;
-            if (slot < 0 || slot >= inv.getSize()) continue;
+            if (slot == null)
+                continue;
+            if (slot < 0 || slot >= inv.getSize())
+                continue;
 
             ItemStack item = inv.getItem(slot);
-            if (item == null) continue;
+            if (item == null)
+                continue;
 
             ItemMeta meta = item.getItemMeta();
-            if (meta == null) continue;
+            if (meta == null)
+                continue;
 
             Component dn = meta.displayName();
             if (dn != null) {
@@ -489,10 +556,12 @@ public final class ConfirmRequestMenu implements Listener {
     // ---------------------------
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onClose(InventoryCloseEvent e) {
-        if (!(e.getPlayer() instanceof Player p)) return;
+        if (!(e.getPlayer() instanceof Player p))
+            return;
 
         // Only for our confirm menu
-        if (!(e.getInventory().getHolder() instanceof ConfirmHolder)) return;
+        if (!(e.getInventory().getHolder() instanceof ConfirmHolder))
+            return;
 
         // If auto-deny disabled, just clear session
         if (!config.isEnabled("menus.confirm_request.auto_deny_on_close", true)) {
@@ -501,7 +570,8 @@ public final class ConfirmRequestMenu implements Listener {
         }
 
         Session s = sessions.get(p.getUniqueId());
-        if (s == null) return;
+        if (s == null)
+            return;
 
         // If they already accepted/denied, do nothing
         if (s.acted) {
@@ -516,13 +586,16 @@ public final class ConfirmRequestMenu implements Listener {
         String resolvedSender = s.senderName;
         if (resolvedSender == null || resolvedSender.isBlank()) {
             PendingRequests.Pending last = PendingRequests.get(p.getUniqueId());
-            if (last != null) resolvedSender = last.senderName();
+            if (last != null)
+                resolvedSender = last.senderName();
         }
-        if (resolvedSender == null || resolvedSender.isBlank()) return;
+        if (resolvedSender == null || resolvedSender.isBlank())
+            return;
 
         final String senderFinal = resolvedSender;
 
-        // prevent the deny command we run here from being "caught" by any PendingRequests hooks
+        // prevent the deny command we run here from being "caught" by any
+        // PendingRequests hooks
         PendingRequests.bypassForMs(p.getUniqueId(), 1200);
 
         // IMPORTANT: don't remove the pending request until AFTER the command runs,
@@ -541,18 +614,23 @@ public final class ConfirmRequestMenu implements Listener {
     // ---------------------------
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p)) return;
-        if (!(e.getView().getTopInventory().getHolder() instanceof ConfirmHolder holder)) return;
+        if (!(e.getWhoClicked() instanceof Player p))
+            return;
+        if (!(e.getView().getTopInventory().getHolder() instanceof ConfirmHolder holder))
+            return;
 
         e.setCancelled(true);
 
-        if (e.getClickedInventory() == null || e.getClickedInventory() != e.getView().getTopInventory()) return;
+        if (e.getClickedInventory() == null || e.getClickedInventory() != e.getView().getTopInventory())
+            return;
 
         ConfigurationSection menu = config.section("menus.confirm_request");
-        if (menu == null) return;
+        if (menu == null)
+            return;
 
         int rawSlot = e.getRawSlot();
-        if (rawSlot < 0 || rawSlot >= e.getView().getTopInventory().getSize()) return;
+        if (rawSlot < 0 || rawSlot >= e.getView().getTopInventory().getSize())
+            return;
 
         ConfigurationSection deny = menu.getConfigurationSection("deny");
         ConfigurationSection accept = menu.getConfigurationSection("accept");
@@ -572,8 +650,10 @@ public final class ConfirmRequestMenu implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onDrag(InventoryDragEvent e) {
-        if (!(e.getWhoClicked() instanceof Player)) return;
-        if (!(e.getView().getTopInventory().getHolder() instanceof ConfirmHolder)) return;
+        if (!(e.getWhoClicked() instanceof Player))
+            return;
+        if (!(e.getView().getTopInventory().getHolder() instanceof ConfirmHolder))
+            return;
 
         int topSize = e.getView().getTopInventory().getSize();
         for (int rawSlot : e.getRawSlots()) {
@@ -589,15 +669,18 @@ public final class ConfirmRequestMenu implements Listener {
     // ---------------------------
 
     private void runClickCommands(Player p, ConfigurationSection buttonSection, ConfirmHolder holder) {
-        if (p == null || buttonSection == null) return;
+        if (p == null || buttonSection == null)
+            return;
 
         ConfigurationSection click = buttonSection.getConfigurationSection("click");
-        if (click == null) return;
+        if (click == null)
+            return;
 
         List<String> playerCmds = click.getStringList("player_commands");
         List<String> consoleCmds = click.getStringList("console_commands");
 
-        if ((playerCmds == null || playerCmds.isEmpty()) && (consoleCmds == null || consoleCmds.isEmpty())) return;
+        if ((playerCmds == null || playerCmds.isEmpty()) && (consoleCmds == null || consoleCmds.isEmpty()))
+            return;
 
         String sender = (holder != null) ? holder.senderName : null;
         String senderSafe = (sender == null) ? "" : sender;
@@ -628,34 +711,48 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     private void dispatchWithPlaceholdersAsPlayer(Player p, String raw, Map<String, String> ph) {
-        if (p == null || raw == null) return;
+        if (p == null || raw == null)
+            return;
 
         String cmd = applyPlaceholders(raw, ph).trim();
-        if (cmd.isEmpty()) return;
+        if (cmd.isEmpty())
+            return;
 
-        if (cmd.startsWith("/")) cmd = cmd.substring(1);
+        if (cmd.startsWith("/"))
+            cmd = cmd.substring(1);
 
-        try { Bukkit.dispatchCommand(p, cmd); } catch (Throwable ignored) {}
+        try {
+            Bukkit.dispatchCommand(p, cmd);
+        } catch (Throwable ignored) {
+        }
     }
 
     private void dispatchWithPlaceholdersAsConsole(String raw, Map<String, String> ph) {
-        if (raw == null) return;
+        if (raw == null)
+            return;
 
         String cmd = applyPlaceholders(raw, ph).trim();
-        if (cmd.isEmpty()) return;
+        if (cmd.isEmpty())
+            return;
 
-        if (cmd.startsWith("/")) cmd = cmd.substring(1);
+        if (cmd.startsWith("/"))
+            cmd = cmd.substring(1);
 
-        try { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd); } catch (Throwable ignored) {}
+        try {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+        } catch (Throwable ignored) {
+        }
     }
 
     private String applyPlaceholders(String s, Map<String, String> ph) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         String out = s;
 
         if (ph != null && !ph.isEmpty()) {
             for (Map.Entry<String, String> ent : ph.entrySet()) {
-                if (ent.getKey() == null) continue;
+                if (ent.getKey() == null)
+                    continue;
                 out = out.replace(ent.getKey(), ent.getValue() == null ? "" : ent.getValue());
             }
         }
@@ -663,23 +760,28 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     private void handleButton(Player p, ConfigurationSection section, ConfirmHolder holder, boolean doAccept) {
-        if (section == null) return;
+        if (section == null)
+            return;
 
         // mark acted so close event doesn't auto-deny
         Session s = sessions.get(p.getUniqueId());
-        if (s != null) s.acted = true;
+        if (s != null)
+            s.acted = true;
 
         ConfigurationSection click = section.getConfigurationSection("click");
         if (click != null) {
             String snd = click.getString("sound", "");
             if (snd != null && !snd.isBlank()) {
-                try { p.playSound(p.getLocation(), Sound.valueOf(snd), 1f, 1f); }
-                catch (Throwable ignored) { }
+                try {
+                    p.playSound(p.getLocation(), Sound.valueOf(snd), 1f, 1f);
+                } catch (Throwable ignored) {
+                }
             }
         }
 
         boolean close = (click == null) || click.getBoolean("close_menu", true);
-        if (close) p.closeInventory();
+        if (close)
+            p.closeInventory();
 
         final String sender = holder.senderName;
         final RequestType type = holder.type;
@@ -688,27 +790,35 @@ public final class ConfirmRequestMenu implements Listener {
 
         // ✅ Folia-safe: 1 tick later on player's thread
         Sched.later(p, 1L, () -> {
-            if (doAccept) runAccept(p, sender, type);
-            else runDeny(p, sender, type);
+            if (doAccept)
+                runAccept(p, sender, type);
+            else
+                runDeny(p, sender, type);
 
             // ✅ run configured click commands (player + console)
             runClickCommands(p, section, holder);
 
-            if (sender != null && !sender.isBlank()) PendingRequests.remove(p.getUniqueId(), sender);
-            else PendingRequests.clear(p.getUniqueId());
+            if (sender != null && !sender.isBlank())
+                PendingRequests.remove(p.getUniqueId(), sender);
+            else
+                PendingRequests.clear(p.getUniqueId());
 
             sessions.remove(p.getUniqueId());
 
-            if (close) p.closeInventory();
+            if (close)
+                p.closeInventory();
         });
     }
 
     private boolean dispatchFirstSuccessful(Player p, String... cmdsNoSlash) {
         for (String cmd : cmdsNoSlash) {
-            if (cmd == null || cmd.isBlank()) continue;
+            if (cmd == null || cmd.isBlank())
+                continue;
             try {
-                if (Bukkit.dispatchCommand(p, cmd)) return true;
-            } catch (Throwable ignored) {}
+                if (Bukkit.dispatchCommand(p, cmd))
+                    return true;
+            } catch (Throwable ignored) {
+            }
         }
         return false;
     }
@@ -716,23 +826,31 @@ public final class ConfirmRequestMenu implements Listener {
     private void runAccept(Player p, String sender, RequestType type) {
         boolean hasSender = sender != null && !sender.isBlank();
 
+        String checkCmd = hasSender ? "/tpaccept " + sender : "/tpaccept";
+        if (CommandSimulator.isCommandCancelled(p, checkCmd)) {
+            return;
+        }
+
         boolean ok = dispatchFirstSuccessful(
                 p,
                 hasSender ? "huskhomes:tpaccept " + sender : "huskhomes:tpaccept",
                 "huskhomes:tpaccept",
-                "huskhomes:tpyes"
-        );
+                "huskhomes:tpyes");
 
         if (!ok) {
             p.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cCould not accept the request."))
-            );
+                            .append(AMP.deserialize("&cCould not accept the request.")));
         }
     }
 
     private void runDeny(Player p, String sender, RequestType type) {
         boolean hasSender = sender != null && !sender.isBlank();
+
+        String checkCmd = hasSender ? "/tpdeny " + sender : "/tpdeny";
+        if (CommandSimulator.isCommandCancelled(p, checkCmd)) {
+            return;
+        }
 
         boolean ok = dispatchFirstSuccessful(
                 p,
@@ -740,21 +858,20 @@ public final class ConfirmRequestMenu implements Listener {
                 hasSender ? "huskhomes:tpdeny " + sender : "huskhomes:tpdeny",
                 "huskhomes:tpdecline",
                 "huskhomes:tpdeny",
-                "huskhomes:tpno"
-        );
+                "huskhomes:tpno");
 
         if (!ok) {
             p.sendMessage(
                     AMP.deserialize(config.prefix())
-                            .append(AMP.deserialize("&cCould not decline the request."))
-            );
+                            .append(AMP.deserialize("&cCould not decline the request.")));
         }
     }
 
     // ---------------------------
     // Item builders
     // ---------------------------
-    private ItemStack buildPlayerHead(Map<?, ?> itemMap, Player viewer, String senderName, String dimension, String region) {
+    private ItemStack buildPlayerHead(Map<?, ?> itemMap, Player viewer, String senderName, String dimension,
+            String region) {
         String name = mapGetString(itemMap, "name", "&a&lPLAYER");
         List<String> lore = mapGetStringList(itemMap, "lore");
 
@@ -781,8 +898,9 @@ public final class ConfirmRequestMenu implements Listener {
                     if (skin != null && skin.value() != null && !skin.value().isBlank()) {
                         boolean ok = applyTexturesToSkull(meta, ownerName, skin.value(), skin.signature());
                         if (config.debug()) {
-                            plugin.getLogger().info("buildPlayerHead applyTexturesToSkull(owner=" + ownerName + ") ok=" + ok
-                                    + " valueLen=" + skin.value().length());
+                            plugin.getLogger()
+                                    .info("buildPlayerHead applyTexturesToSkull(owner=" + ownerName + ") ok=" + ok
+                                            + " valueLen=" + skin.value().length());
                         }
                     }
                 }
@@ -792,7 +910,8 @@ public final class ConfirmRequestMenu implements Listener {
 
             List<String> loreLines = applyAll(lore, senderName, dimension, region);
             List<Component> loreComps = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) loreComps.add(legacyToComponentNoItalic(line));
+            for (String line : loreLines)
+                loreComps.add(legacyToComponentNoItalic(line));
             meta.lore(loreComps.isEmpty() ? null : loreComps);
 
             skull.setItemMeta(meta);
@@ -810,14 +929,20 @@ public final class ConfirmRequestMenu implements Listener {
         Material mat;
         if (sender != null) {
             World.Environment env = sender.getWorld().getEnvironment();
-            if (env == World.Environment.NETHER) mat = materialOr(Material.NETHERRACK, netherMat);
-            else if (env == World.Environment.THE_END) mat = materialOr(Material.END_STONE, endMat);
-            else mat = materialOr(Material.GRASS_BLOCK, overworldMat);
+            if (env == World.Environment.NETHER)
+                mat = materialOr(Material.NETHERRACK, netherMat);
+            else if (env == World.Environment.THE_END)
+                mat = materialOr(Material.END_STONE, endMat);
+            else
+                mat = materialOr(Material.GRASS_BLOCK, overworldMat);
         } else {
             String d = (dimension == null) ? "" : dimension.toLowerCase(Locale.ROOT);
-            if (d.contains("nether")) mat = materialOr(Material.NETHERRACK, netherMat);
-            else if (d.contains("end")) mat = materialOr(Material.END_STONE, endMat);
-            else mat = materialOr(Material.GRASS_BLOCK, overworldMat);
+            if (d.contains("nether"))
+                mat = materialOr(Material.NETHERRACK, netherMat);
+            else if (d.contains("end"))
+                mat = materialOr(Material.END_STONE, endMat);
+            else
+                mat = materialOr(Material.GRASS_BLOCK, overworldMat);
         }
 
         String name = mapGetString(itemMap, "name", "&a&lLOCATION");
@@ -836,7 +961,8 @@ public final class ConfirmRequestMenu implements Listener {
 
             List<String> loreLines = applyAll(lore, senderName, dimension, region);
             List<Component> loreComps = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) loreComps.add(legacyToComponentNoItalic(line));
+            for (String line : loreLines)
+                loreComps.add(legacyToComponentNoItalic(line));
             meta.lore(loreComps.isEmpty() ? null : loreComps);
 
             it.setItemMeta(meta);
@@ -856,7 +982,8 @@ public final class ConfirmRequestMenu implements Listener {
 
             List<String> loreLines = applyAll(lore, senderName, dimension, region);
             List<Component> loreComps = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) loreComps.add(legacyToComponentNoItalic(line));
+            for (String line : loreLines)
+                loreComps.add(legacyToComponentNoItalic(line));
             meta.lore(loreComps.isEmpty() ? null : loreComps);
 
             it.setItemMeta(meta);
@@ -865,12 +992,12 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     private ItemStack buildSimpleItem(ConfigurationSection sec,
-                                      Material fallbackMat,
-                                      String fallbackName,
-                                      List<String> fallbackLore,
-                                      boolean fallbackGlow,
-                                      int fallbackCmd,
-                                      Map<String, String> repl) {
+            Material fallbackMat,
+            String fallbackName,
+            List<String> fallbackLore,
+            boolean fallbackGlow,
+            int fallbackCmd,
+            Map<String, String> repl) {
         if (sec == null) {
             return simple(fallbackMat, fallbackName, fallbackLore, fallbackGlow, fallbackCmd, repl);
         }
@@ -884,7 +1011,8 @@ public final class ConfirmRequestMenu implements Listener {
         return simple(mat, name, lore, glow, cmd, repl);
     }
 
-    private ItemStack simple(Material mat, String name, List<String> lore, boolean glow, int cmd, Map<String, String> repl) {
+    private ItemStack simple(Material mat, String name, List<String> lore, boolean glow, int cmd,
+            Map<String, String> repl) {
         ItemStack it = new ItemStack(mat);
         ItemMeta meta = it.getItemMeta();
         if (meta != null) {
@@ -894,9 +1022,11 @@ public final class ConfirmRequestMenu implements Listener {
             for (String l : lore) {
                 outLore.add(legacyToComponentNoItalic(replaceAll(l, repl)));
             }
-            if (!outLore.isEmpty()) meta.lore(outLore);
+            if (!outLore.isEmpty())
+                meta.lore(outLore);
 
-            if (cmd > 0) meta.setCustomModelData(cmd);
+            if (cmd > 0)
+                meta.setCustomModelData(cmd);
 
             if (glow) {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.LUCK_OF_THE_SEA, 1, true);
@@ -912,13 +1042,17 @@ public final class ConfirmRequestMenu implements Listener {
     // Region + dimension resolution
     // ---------------------------
     private String resolveRegion(String senderName, boolean senderLocal) {
-        if (!config.proxyEnabled()) return config.backendName();
-        if (senderLocal) return config.backendName();
+        if (!config.proxyEnabled())
+            return config.backendName();
+        if (senderLocal)
+            return config.backendName();
 
-        if (playerCache == null) return "Loading...";
+        if (playerCache == null)
+            return "Loading...";
 
         String srv = playerCache.getServerForFresh(senderName);
-        if (srv != null && !srv.isBlank()) return srv.trim();
+        if (srv != null && !srv.isBlank())
+            return srv.trim();
 
         return "Loading...";
     }
@@ -947,9 +1081,12 @@ public final class ConfirmRequestMenu implements Listener {
     // ---------------------------
     // Skull texture injection (remote skin)
     // ---------------------------
-    private boolean applyTexturesToSkull(SkullMeta meta, String ownerName, String texturesValue, String texturesSignature) {
-        if (meta == null) return false;
-        if (texturesValue == null || texturesValue.isBlank()) return false;
+    private boolean applyTexturesToSkull(SkullMeta meta, String ownerName, String texturesValue,
+            String texturesSignature) {
+        if (meta == null)
+            return false;
+        if (texturesValue == null || texturesValue.isBlank())
+            return false;
 
         final boolean dbg = (config != null && config.debug());
         final String safeName = (ownerName == null || ownerName.isBlank()) ? "HHM" : ownerName;
@@ -977,7 +1114,8 @@ public final class ConfirmRequestMenu implements Listener {
                 propertyMap.getClass().getMethod("put", String.class, propClz)
                         .invoke(propertyMap, "textures", texturesProp);
                 putOk = true;
-            } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {
+            }
             if (!putOk) {
                 propertyMap.getClass().getMethod("put", Object.class, Object.class)
                         .invoke(propertyMap, "textures", texturesProp);
@@ -985,7 +1123,9 @@ public final class ConfirmRequestMenu implements Listener {
 
             Field profileField = findSkullProfileField(meta.getClass());
             if (profileField == null) {
-                if (dbg) plugin.getLogger().info("applyTexturesToSkull: could not find skull profile field on " + meta.getClass().getName());
+                if (dbg)
+                    plugin.getLogger().info(
+                            "applyTexturesToSkull: could not find skull profile field on " + meta.getClass().getName());
                 return false;
             }
 
@@ -995,7 +1135,9 @@ public final class ConfirmRequestMenu implements Listener {
 
             if (fieldType.isAssignableFrom(gameProfileClz) || fieldTypeName.equals(gameProfileClz.getName())) {
                 profileField.set(meta, gameProfile);
-                if (dbg) plugin.getLogger().info("applyTexturesToSkull: injected GameProfile into " + profileField.getName());
+                if (dbg)
+                    plugin.getLogger()
+                            .info("applyTexturesToSkull: injected GameProfile into " + profileField.getName());
                 return true;
             }
 
@@ -1005,7 +1147,8 @@ public final class ConfirmRequestMenu implements Listener {
 
                 try {
                     resolvable = fieldType.getConstructor(gameProfileClz).newInstance(gameProfile);
-                } catch (Throwable ignored) {}
+                } catch (Throwable ignored) {
+                }
 
                 if (resolvable == null) {
                     for (String mname : List.of("of", "fromGameProfile", "a")) {
@@ -1013,29 +1156,36 @@ public final class ConfirmRequestMenu implements Listener {
                             Method m = fieldType.getMethod(mname, gameProfileClz);
                             resolvable = m.invoke(null, gameProfile);
                             break;
-                        } catch (Throwable ignored) {}
+                        } catch (Throwable ignored) {
+                        }
                     }
                 }
 
                 if (resolvable == null) {
-                    if (dbg) plugin.getLogger().info("applyTexturesToSkull: couldn't build ResolvableProfile for type=" + fieldTypeName);
+                    if (dbg)
+                        plugin.getLogger().info(
+                                "applyTexturesToSkull: couldn't build ResolvableProfile for type=" + fieldTypeName);
                     return false;
                 }
 
                 profileField.set(meta, resolvable);
-                if (dbg) plugin.getLogger().info("applyTexturesToSkull: injected ResolvableProfile into " + profileField.getName());
+                if (dbg)
+                    plugin.getLogger()
+                            .info("applyTexturesToSkull: injected ResolvableProfile into " + profileField.getName());
                 return true;
             }
 
-            if (dbg) plugin.getLogger().info("applyTexturesToSkull: found field '" + profileField.getName()
-                    + "' but unsupported type: " + fieldTypeName);
+            if (dbg)
+                plugin.getLogger().info("applyTexturesToSkull: found field '" + profileField.getName()
+                        + "' but unsupported type: " + fieldTypeName);
             return false;
 
         } catch (Throwable t) {
             if (dbg) {
-                Throwable cause = (t instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null)
-                        ? ite.getCause()
-                        : t;
+                Throwable cause = (t instanceof java.lang.reflect.InvocationTargetException ite
+                        && ite.getCause() != null)
+                                ? ite.getCause()
+                                : t;
                 plugin.getLogger().info("applyTexturesToSkull: FAILED: "
                         + cause.getClass().getSimpleName() + ": " + cause.getMessage());
             }
@@ -1061,15 +1211,17 @@ public final class ConfirmRequestMenu implements Listener {
                 String ftype = f.getType().getName();
                 String ftypeLower = ftype.toLowerCase(Locale.ROOT);
 
-                boolean looksLikeProfileType =
-                        ftype.endsWith("GameProfile")
-                                || ftypeLower.contains("gameprofile")
-                                || ftypeLower.contains("resolvableprofile");
+                boolean looksLikeProfileType = ftype.endsWith("GameProfile")
+                        || ftypeLower.contains("gameprofile")
+                        || ftypeLower.contains("resolvableprofile");
 
-                if (!looksLikeProfileType) continue;
+                if (!looksLikeProfileType)
+                    continue;
 
-                if ("profile".equalsIgnoreCase(fname)) return f;
-                if (best == null) best = f;
+                if ("profile".equalsIgnoreCase(fname))
+                    return f;
+                if (best == null)
+                    best = f;
             }
 
             c = c.getSuperclass();
@@ -1090,7 +1242,8 @@ public final class ConfirmRequestMenu implements Listener {
 
     private List<String> applyAll(List<String> lore, String sender, String dimension, String region) {
         List<String> out = new ArrayList<>();
-        for (String l : lore) out.add(apply(l, sender, dimension, region));
+        for (String l : lore)
+            out.add(apply(l, sender, dimension, region));
         return out;
     }
 
@@ -1099,18 +1252,24 @@ public final class ConfirmRequestMenu implements Listener {
     }
 
     private static Material materialOr(Material fallback, String name) {
-        if (name == null) return fallback;
-        try { return Material.valueOf(name.toUpperCase(Locale.ROOT)); }
-        catch (Throwable t) { return fallback; }
+        if (name == null)
+            return fallback;
+        try {
+            return Material.valueOf(name.toUpperCase(Locale.ROOT));
+        } catch (Throwable t) {
+            return fallback;
+        }
     }
 
     // ---------------------------
     // Map<?, ?> safe helpers
     // ---------------------------
     private static Object mapGet(Map<?, ?> map, String key) {
-        if (map == null) return null;
+        if (map == null)
+            return null;
         for (Map.Entry<?, ?> e : map.entrySet()) {
-            if (key.equals(String.valueOf(e.getKey()))) return e.getValue();
+            if (key.equals(String.valueOf(e.getKey())))
+                return e.getValue();
         }
         return null;
     }
@@ -1122,24 +1281,32 @@ public final class ConfirmRequestMenu implements Listener {
 
     private static boolean mapGetBool(Map<?, ?> map, String key, boolean def) {
         Object v = mapGet(map, key);
-        if (v instanceof Boolean b) return b;
-        if (v == null) return def;
+        if (v instanceof Boolean b)
+            return b;
+        if (v == null)
+            return def;
         return Boolean.parseBoolean(String.valueOf(v));
     }
 
     private static int mapGetInt(Map<?, ?> map, String key, int def) {
         Object v = mapGet(map, key);
-        if (v instanceof Number n) return n.intValue();
-        if (v == null) return def;
-        try { return Integer.parseInt(String.valueOf(v)); }
-        catch (Throwable t) { return def; }
+        if (v instanceof Number n)
+            return n.intValue();
+        if (v == null)
+            return def;
+        try {
+            return Integer.parseInt(String.valueOf(v));
+        } catch (Throwable t) {
+            return def;
+        }
     }
 
     private static List<String> mapGetStringList(Map<?, ?> map, String key) {
         Object v = mapGet(map, key);
         if (v instanceof List<?> list) {
             List<String> out = new ArrayList<>();
-            for (Object x : list) out.add(String.valueOf(x));
+            for (Object x : list)
+                out.add(String.valueOf(x));
             return out;
         }
         return List.of();
@@ -1147,7 +1314,8 @@ public final class ConfirmRequestMenu implements Listener {
 
     private static String replaceAll(String s, Map<String, String> repl) {
         String out = (s == null) ? "" : s;
-        for (var e : repl.entrySet()) out = out.replace(e.getKey(), e.getValue());
+        for (var e : repl.entrySet())
+            out = out.replace(e.getKey(), e.getValue());
         return out;
     }
 

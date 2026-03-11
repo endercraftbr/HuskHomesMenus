@@ -794,6 +794,10 @@ public final class HomesMenu implements Listener {
 
         // If disabled in config, fallback to numeric name
         if (!createHomeSignEnabled()) {
+            if (CommandSimulator.isCommandCancelled(p, "/sethome " + homeNumber)) {
+                return;
+            }
+
             doSetHomeApiFirst(p, String.valueOf(homeNumber))
                     .whenComplete((ok, err) -> Sched.run(p, () -> open(p, Math.max(0, returnPage))));
             return;
@@ -1113,6 +1117,10 @@ public final class HomesMenu implements Listener {
 
         cleanupSignSession(p.getUniqueId(), true);
 
+        if (CommandSimulator.isCommandCancelled(p, "/sethome " + homeName)) {
+            return;
+        }
+
         doSetHomeApiFirst(p, homeName).whenComplete((ok, err) -> Sched.run(p, () -> open(p, returnPage)));
     }
 
@@ -1390,6 +1398,11 @@ public final class HomesMenu implements Listener {
 
                 final String deleteName = dch.actualHomeName();
 
+                if (CommandSimulator.isCommandCancelled(p, "/delhome " + deleteName)) {
+                    endAction(p.getUniqueId());
+                    return;
+                }
+
                 runClickCommandsFromPaths(
                         p, ph,
                         "menus.homes.delete_confirm.items.confirm.click",
@@ -1514,6 +1527,11 @@ public final class HomesMenu implements Listener {
             if (clicked.getType() != expectedSavedBed)
                 return;
 
+            if (CommandSimulator.isCommandCancelled(p, "/home " + actualName)) {
+                endAction(p.getUniqueId());
+                return;
+            }
+
             runClickCommandsFromPaths(
                     p, ph,
                     "menus.homes.home_items.teleport.click",
@@ -1593,6 +1611,12 @@ public final class HomesMenu implements Listener {
                 }
 
                 final String deleteName = actualName;
+
+                if (CommandSimulator.isCommandCancelled(p, "/delhome " + deleteName)) {
+                    endAction(p.getUniqueId());
+                    return;
+                }
+
                 doDeleteHomeApiFirst(p, deleteName).whenComplete((ok, err) -> Sched.run(p, () -> {
                     try {
                         refreshIfStillOpen(p);
