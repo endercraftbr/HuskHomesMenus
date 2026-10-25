@@ -17,12 +17,12 @@
   </licenses>
 
   <properties>
-    <maven.compiler.release>21</maven.compiler.release>
+    <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- Match your installed HuskHomes version -->
-    <huskhomes.version>4.9.9</huskhomes.version>
-    <paper.version>1.21.1-R0.1-SNAPSHOT</paper.version>
+    <huskhomes.version>4.11</huskhomes.version>
+    <paper.version>26.3.build.222-stable</paper.version>
     <placeholderapi.version>2.11.6</placeholderapi.version>
 
     <!-- ProtocolLib -->
