@@ -11,6 +11,7 @@
 package net.chumbucket.huskhomesmenus;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -34,7 +35,7 @@ public final class TeleportCommandInterceptListener implements Listener {
         this.toggles = toggles;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         final Player p = e.getPlayer();
         if (p == null) return;
@@ -42,7 +43,15 @@ public final class TeleportCommandInterceptListener implements Listener {
         if (config != null && config.isWorldDisabled(p.getWorld())) return;
 
         // PvPManager: block if in combat
+        if (config != null && config.debug()) {
+            Bukkit.getLogger().info("[HHM-DEBUG] TeleportCommandInterceptListener: player=" + p.getName()
+                    + " cmd=" + e.getMessage()
+                    + " shouldBlockInCombat=" + config.shouldBlockInCombat()
+                    + " pvpAvailable=" + PvPManagerHook.isAvailable()
+                    + " canUseTeleports=" + PvPManagerHook.canUseTeleports(p));
+        }
         if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            if (config.debug()) Bukkit.getLogger().info("[HHM-DEBUG] TeleportCommandInterceptListener: BLOCKED " + p.getName() + " in combat");
             e.setCancelled(true);
             Sched.run(p, () -> p.sendMessage(
                     AMP.deserialize(config.prefix())

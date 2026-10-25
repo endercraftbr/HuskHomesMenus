@@ -238,8 +238,8 @@ public final class HuskHomesMenus extends JavaPlugin {
         // Commands
         safeSetExecutor("tpa", new TpaCommand(toggleManager, config));
         safeSetExecutor("tpahere", new TpaHereCommand(toggleManager, config));
-        safeSetExecutor("tpaccept", new TpAcceptCommand(confirmMenu, toggleManager));
-        safeSetExecutor("tpdeny", new TpDenyCommand(confirmMenu, toggleManager));
+        safeSetExecutor("tpaccept", new TpAcceptCommand(confirmMenu, toggleManager, config));
+        safeSetExecutor("tpdeny", new TpDenyCommand(confirmMenu, toggleManager, config));
         safeSetExecutor("home", new HomesCommand(homesMenu, config, toggleManager));
         safeSetExecutor("homes", new HomesCommand(homesMenu, config, toggleManager));
 

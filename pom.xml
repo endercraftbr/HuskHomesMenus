@@ -96,13 +96,12 @@
       <scope>provided</scope>
     </dependency>
 
-    <!-- PvPManager (optional) -->
+    <!-- PvPManager -->
     <dependency>
-      <groupId>me.chancesd.pvpmanager</groupId>
-      <artifactId>pvpmanager</artifactId>
-      <version>4.0.8</version>
-      <scope>provided</scope>
-      <optional>true</optional>
+        <groupId>me.chancesd.pvpmanager</groupId>
+        <artifactId>pvpmanager</artifactId>
+        <version>4.0.8</version>
+        <scope>provided</scope>
     </dependency>
   </dependencies>
 
