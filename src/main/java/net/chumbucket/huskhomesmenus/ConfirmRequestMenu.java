@@ -665,6 +665,23 @@ public final class ConfirmRequestMenu implements Listener {
     private void handleButton(Player p, ConfigurationSection section, ConfirmHolder holder, boolean doAccept) {
         if (section == null) return;
 
+        // PvPManager: block accepting if in combat
+        if (config != null && config.debug()) {
+            plugin.getLogger().info("[HHM-DEBUG] ConfirmRequestMenu.handleButton: player=" + p.getName()
+                    + " doAccept=" + doAccept
+                    + " shouldBlockInCombat=" + config.shouldBlockInCombat()
+                    + " pvpAvailable=" + PvPManagerHook.isAvailable()
+                    + " canUseTeleports=" + PvPManagerHook.canUseTeleports(p));
+        }
+        if (doAccept && config != null && config.shouldBlockInCombat()
+                && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
+            if (config.debug()) plugin.getLogger().info("[HHM-DEBUG] ConfirmRequestMenu.handleButton: BLOCKED " + p.getName() + " in combat");
+            p.sendMessage(AMP.deserialize(config.prefix())
+                    .append(AMP.deserialize(config.getCombatMessage())));
+            p.closeInventory();
+            return;
+        }
+
         // mark acted so close event doesn't auto-deny
         Session s = sessions.get(p.getUniqueId());
         if (s != null) s.acted = true;

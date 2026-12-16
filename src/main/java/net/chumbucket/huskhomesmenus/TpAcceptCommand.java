@@ -50,8 +50,15 @@ public final class TpAcceptCommand implements CommandExecutor {
         }
 
         // PvPManager: block if in combat
+        if (config != null && config.debug()) {
+            Bukkit.getLogger().info("[HHM-DEBUG] TpAcceptCommand: player=" + p.getName()
+                    + " configNull=" + (config == null)
+                    + " shouldBlockInCombat=" + config.shouldBlockInCombat()
+                    + " pvpAvailable=" + PvPManagerHook.isAvailable()
+                    + " canUseTeleports=" + PvPManagerHook.canUseTeleports(p));
+        }
         if (config != null && config.shouldBlockInCombat() && PvPManagerHook.isAvailable() && !PvPManagerHook.canUseTeleports(p)) {
-            p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize(config.getCombatMessage())));
+            if (config.debug()) Bukkit.getLogger().info("[HHM-DEBUG] TpAcceptCommand: BLOCKED " + p.getName() + " in combat (silent - listener already messaged)");
             return true;
         }
 

@@ -60,7 +60,7 @@ public final class HomesCommandInterceptListener implements Listener {
         this.config = config;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         final Player p = e.getPlayer();
 

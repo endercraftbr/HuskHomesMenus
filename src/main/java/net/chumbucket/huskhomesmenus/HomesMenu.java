@@ -688,15 +688,42 @@ public final class HomesMenu implements Listener {
             final Material signMat = readCreateHomeSignMaterial();
             final String[] lines = readCreateHomeSignLines(p, returnPage, homeNumber);
 
+            // If there's already a pending session for this player (e.g. they reopened
+            // the menu before the previous one cleaned up), restore that block first so
+            // we don't lose the pointer to it and leak a ghost sign.
+            if (signSessions.containsKey(p.getUniqueId())) {
+                cleanupSignSession(p.getUniqueId(), true);
+            }
+
             // Region-safe: place + edit sign on that location's region thread
             Sched.runAt(spot, () -> {
                 Block b = spot.getBlock();
                 Material oldType = b.getType();
                 BlockData oldData = b.getBlockData();
 
+                // Store session BEFORE placing the sign so that, if setType throws or the
+                // block is mutated by another plugin, cleanupSignSession can still find
+                // the location and restore it. setType(originalType) is a no-op if the
+                // block was never changed, so calling cleanup on a failed placement is safe.
+                SignSession session = new SignSession(
+                        Math.max(0, returnPage),
+                        homeNumber,
+                        spot.clone(),
+                        oldType,
+                        oldData
+                );
+                signSessions.put(p.getUniqueId(), session);
+
+                // Schedule the 60s timeout immediately — even if setType fails below,
+                // this timeout guarantees the session is eventually removed.
+                Sched.laterAt(session.signLoc, 20L * 60L, () -> cleanupSignSession(p.getUniqueId(), true));
+
                 try {
                     b.setType(signMat, false);
                 } catch (Throwable t) {
+                    plugin.getLogger().warning("[HHM] Failed to place create-home sign for "
+                            + p.getName() + " at " + locString(session.signLoc) + ": " + t);
+                    cleanupSignSession(p.getUniqueId(), true);
                     Sched.run(p, () ->
                             p.sendMessage(AMP.deserialize(config.prefix()).append(AMP.deserialize("&cCouldn't place sign.")))
                     );
@@ -709,20 +736,6 @@ public final class HomesMenu implements Listener {
                         try { sign.update(true, false); } catch (Throwable ignored) {}
                     }
                 } catch (Throwable ignored) {}
-
-                // Store session after sign exists
-                SignSession session = new SignSession(
-                        Math.max(0, returnPage),
-                        homeNumber,
-                        spot.clone(),
-                        oldType,
-                        oldData
-                );
-                signSessions.put(p.getUniqueId(), session);
-
-                // Timeout cleanup (if player ESC's the sign editor, no event fires)
-                // Use region thread for restore safety
-                Sched.laterAt(session.signLoc, 20L * 60L, () -> cleanupSignSession(p.getUniqueId(), true)); // 60s
 
                 // Open editor after tiny delay so client has sign text
                 Sched.later(p, 2L, () -> {
@@ -769,6 +782,12 @@ public final class HomesMenu implements Listener {
         return null;
     }
 
+    private String locString(Location loc) {
+        if (loc == null) return "<null>";
+        String world = loc.getWorld() != null ? loc.getWorld().getName() : "?";
+        return world + "(" + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ() + ")";
+    }
+
     private void cleanupSignSession(UUID playerId, boolean restoreBlock) {
         if (playerId == null) return;
         SignSession session = signSessions.remove(playerId);
@@ -788,8 +807,14 @@ public final class HomesMenu implements Listener {
                     if (session.originalData != null) {
                         b.setBlockData(session.originalData, false);
                     }
-                } catch (Throwable ignored) {}
-            } catch (Throwable ignored) {}
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("[HHM] Failed to restore block data at "
+                            + locString(loc) + " for player " + playerId + ": " + t);
+                }
+            } catch (Throwable t) {
+                plugin.getLogger().warning("[HHM] Failed to restore ghost sign block at "
+                        + locString(loc) + " for player " + playerId + ": " + t);
+            }
         });
     }
 
@@ -912,7 +937,10 @@ public final class HomesMenu implements Listener {
         return s;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    // ignoreCancelled is deliberately false: if another plugin (WorldGuard, claim
+    // plugins, anti-grief) cancels the SignChangeEvent, we still need to run our
+    // cleanup and save the home — otherwise the temporary sign becomes a ghost.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onSignChange(SignChangeEvent e) {
         Player p = e.getPlayer();
         if (p == null) return;
@@ -930,6 +958,12 @@ public final class HomesMenu implements Listener {
                     || loc.getBlockZ() != session.signLoc.getBlockZ()) return;
         } catch (Throwable t) {
             return;
+        }
+
+        // It's our sign — force-uncancel so downstream plugins don't skip our logic
+        // and so the sign-text/BlockPlace chain doesn't leave the block in a bad state.
+        if (e.isCancelled()) {
+            try { e.setCancelled(false); } catch (Throwable ignored) {}
         }
 
         String rawLine0 = safeSignLine(e, 0);
@@ -1702,13 +1736,12 @@ public final class HomesMenu implements Listener {
     // ✅ Max homes logic
     // ---------------------------------------------------------------------
     private int getMaxHomes(Player p) {
+        int cfgMax  = readHuskHomesMaxHomesFromConfig();
         int permMax = readMaxHomesFromPermissions(p);
-        if (permMax > 0) {
-            return permMax;
-        }
+        boolean stack = readStackPermissionLimitsFromConfig();
 
-        int cfgMax = readHuskHomesMaxHomesFromConfig();
-        return Math.max(1, cfgMax);
+        int total = stack ? (cfgMax + permMax) : Math.max(cfgMax, permMax);
+        return Math.max(1, total);
     }
 
     private int readHuskHomesMaxHomesFromConfig() {
